@@ -1,0 +1,4416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>2026 NFL Draft · Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══ TOKENS ═══════════════════════════════════════════════════════ */
+:root {
+  --bg:          #09080A;
+  --bg1:         #0E0D0F;
+  --bg2:         #141215;
+  --bg3:         #1A181B;
+  --glass:       rgba(255,255,255,0.024);
+  --glass-hover: rgba(255,255,255,0.042);
+  --border:      rgba(255,255,255,0.055);
+  --border-br:   rgba(255,255,255,0.1);
+  --border-gold: rgba(196,158,88,0.28);
+  --gold:        #C49E58;
+  --gold-light:  #D9BC82;
+  --gold-dim:    rgba(196,158,88,0.12);
+  --platinum:    #8A96A4;
+  --white:       #EBE6DC;
+  --text:        #9E9890;
+  --muted:       #585350;
+  --red:         #C45858;
+  --red-warn:    #D56060;
+  --green:       #4EA07A;
+  --blue:        #5090C8;
+  --amber:       #C87840;
+  --lavender:    #8878B8;
+  --serif:       'Cormorant Garamond', Georgia, serif;
+  --sans:        'DM Sans', system-ui, sans-serif;
+  --mono:        'IBM Plex Mono', monospace;
+  --r:           6px;
+  --tr:          0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ══ BASE ════════════════════════════════════════════════════════ */
+*,*::before,*::after { box-sizing: border-box; margin:0; padding:0; }
+html,body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 13px;
+  display: flex; flex-direction: column;
+}
+body::before {
+  content:''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(196,158,88,0.18); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(196,158,88,0.4); }
+
+/* ══ HEADER ══════════════════════════════════════════════════════ */
+header {
+  position: relative; z-index: 3;
+  display: flex; align-items: center;
+  height: 62px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  padding: 0 20px;
+  gap: 18px;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-yr {
+  font-family: var(--serif);
+  font-size: 32px; font-weight: 700;
+  color: var(--gold); line-height: 1;
+}
+.brand-nm {
+  font-family: var(--serif);
+  font-size: 14px; font-weight: 400; font-style: italic;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--white); line-height: 1;
+}
+.hdr-sep { width: 1px; height: 30px; background: var(--border); }
+
+/* Shot clock */
+.shot-clock {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 6px;
+}
+.sc-ring { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+.sc-ring svg { transform: rotate(-90deg); }
+.sc-time {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  color: var(--white);
+}
+.sc-text {
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.sc-label {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 2px; color: var(--muted);
+}
+.sc-value {
+  font-family: var(--serif); font-size: 13px; font-weight: 600;
+  color: var(--white); line-height: 1;
+  font-style: italic;
+}
+.sc-ring.warning .sc-time { color: var(--red-warn); }
+.shot-clock.warning .sc-value { color: var(--red-warn); }
+.shot-clock.ended .sc-value { color: var(--red); }
+
+/* Position run alert */
+.run-alert {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 1px;
+  padding: 6px 14px;
+  border: 1px solid var(--amber);
+  background: rgba(200,120,64,0.12);
+  color: var(--amber);
+  border-radius: 100px;
+  animation: runPulse 1.8s ease infinite;
+  display: none; align-items: center; gap: 6px;
+}
+.run-alert.show { display: flex; }
+@keyframes runPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(200,120,64,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(200,120,64,0); }
+}
+
+/* Header meta */
+.hdr-chips { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.chip {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--muted);
+  background: transparent;
+}
+.chip.live {
+  border-color: rgba(196,88,88,0.4);
+  color: var(--red);
+  display: flex; align-items: center; gap: 5px;
+}
+.live-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--red); animation: blink 1.4s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* Follow team selector */
+.follow-sel {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: var(--sans); font-size: 12px;
+  padding: 6px 12px; padding-right: 28px;
+  border-radius: var(--r);
+  cursor: pointer; appearance: none; outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23C49E58' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px;
+  transition: border-color var(--tr);
+  max-width: 180px;
+}
+.follow-sel:focus { border-color: var(--border-gold); }
+.follow-sel option { background: #1a1a1a; }
+
+.pick-counter {
+  font-family: var(--serif);
+  font-size: 15px; font-weight: 600;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+/* ══ TICKERS ═════════════════════════════════════════════════════ */
+.scarcity-strip {
+  display: flex; align-items: center;
+  height: 36px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  gap: 14px;
+  flex-shrink: 0;
+  position: relative; z-index: 2;
+  overflow: hidden;
+}
+.scarcity-label {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1.5px; color: var(--gold);
+  flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 1px;
+  line-height: 1.1;
+}
+.scarcity-label .sl-sub {
+  font-size: 7px; color: var(--muted); letter-spacing: 1px;
+}
+.scarcity-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+.scarcity-items {
+  display: flex; align-items: center; gap: 14px;
+  flex: 1; overflow-x: auto; overflow-y: hidden;
+}
+.scarcity-items::-webkit-scrollbar { height: 0; }
+.scarcity-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 100px;
+  border: 1px solid transparent;
+}
+.scarcity-item.si-ok { border-color: rgba(78,160,122,0.18); background: rgba(78,160,122,0.04); }
+.scarcity-item.si-warn { border-color: rgba(200,120,64,0.3); background: rgba(200,120,64,0.08); }
+.scarcity-item.si-crit {
+  border-color: rgba(196,88,88,0.4); background: rgba(196,88,88,0.1);
+  animation: critPulse 2s ease infinite;
+}
+.scarcity-item.si-gone { border-color: var(--border); opacity: 0.5; }
+@keyframes critPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(196,88,88,0.3); }
+  50% { box-shadow: 0 0 0 4px rgba(196,88,88,0); }
+}
+.scarcity-item .si-pos {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1px; font-weight: 500;
+}
+.si-count {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  color: var(--white);
+  min-width: 12px; text-align: center;
+}
+.si-ok .si-count { color: var(--green); }
+.si-warn .si-count { color: var(--amber); }
+.si-crit .si-count { color: var(--red-warn); }
+.si-gone .si-count { color: var(--muted); }
+.si-tag {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px; font-weight: 500;
+  padding: 1px 5px; border-radius: 2px;
+}
+.si-warn .si-tag { background: rgba(200,120,64,0.18); color: var(--amber); }
+.si-crit .si-tag { background: rgba(196,88,88,0.2); color: var(--red-warn); }
+.si-gone .si-tag { color: var(--muted); }
+
+/* Live Sync */
+.live-sync-wrap {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--bg3);
+  transition: all var(--tr);
+}
+.live-sync-wrap.active {
+  border-color: rgba(78,160,122,0.4);
+  background: rgba(78,160,122,0.08);
+}
+.live-sync-wrap.syncing {
+  border-color: rgba(80,144,200,0.5);
+  background: rgba(80,144,200,0.1);
+}
+.live-sync-wrap.error {
+  border-color: rgba(196,88,88,0.4);
+  background: rgba(196,88,88,0.08);
+}
+.ls-toggle {
+  background: transparent; border: none; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1.2px;
+  padding: 0;
+}
+.live-sync-wrap.active .ls-toggle { color: var(--green); }
+.live-sync-wrap.syncing .ls-toggle { color: var(--blue); }
+.live-sync-wrap.error .ls-toggle { color: var(--red); }
+.ls-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.live-sync-wrap.active .ls-dot {
+  background: var(--green);
+  animation: blink 1.6s ease infinite;
+}
+.live-sync-wrap.syncing .ls-dot {
+  background: var(--blue);
+  animation: spinPulse 0.9s linear infinite;
+}
+.live-sync-wrap.error .ls-dot { background: var(--red); }
+@keyframes spinPulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.3; }
+}
+.ls-status {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.5px;
+  color: var(--muted);
+  min-width: 46px;
+}
+
+/* Shot clock waiting state */
+.shot-clock.waiting .sc-value { color: var(--muted); font-style: italic; font-size: 11px; }
+.shot-clock.waiting .sc-time { color: var(--muted); }
+.shot-clock.pre-draft .sc-value { color: var(--gold); font-style: italic; }
+
+.news-ticker {
+  display: flex; align-items: center;
+  height: 28px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative; z-index: 2;
+}
+.news-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 2px;
+  padding: 0 12px; height: 100%;
+  display: flex; align-items: center;
+  background: var(--gold); color: #0a0a0a;
+  flex-shrink: 0;
+}
+.news-scroll {
+  flex: 1; overflow: hidden; position: relative;
+  height: 100%; display: flex; align-items: center;
+}
+.news-track {
+  display: flex; gap: 42px; align-items: center;
+  white-space: nowrap;
+  animation: tickerScroll 180s linear infinite;
+  padding-left: 100%;
+}
+.news-scroll:hover .news-track { animation-play-state: paused; }
+.news-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text);
+}
+.news-item::before {
+  content: '◆'; color: var(--gold); font-size: 8px;
+}
+.news-item .ni-who {
+  font-family: var(--sans);
+  font-size: 10px; font-weight: 600;
+  color: var(--white);
+  white-space: nowrap;
+}
+.news-item .ni-tag {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px;
+  padding: 1px 5px; border-radius: 2px;
+  background: var(--gold-dim); color: var(--gold);
+}
+.news-item .ni-text { color: var(--text); }
+.news-item .ni-time {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ══ MAIN LAYOUT ═════════════════════════════════════════════════ */
+.main {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  position: relative; z-index: 1;
+}
+.col {
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+.col:last-child { border-right: none; }
+
+/* Tabs */
+.tab-row {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg1);
+  flex-shrink: 0;
+}
+.tab {
+  flex: 1;
+  padding: 10px 8px;
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1.5px;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all var(--tr);
+  border-bottom: 1px solid transparent;
+  text-align: center;
+  position: relative;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: var(--gold-dim);
+}
+.tab .tab-badge {
+  font-size: 7px; margin-left: 4px;
+  padding: 1px 4px;
+  background: rgba(78,160,122,0.2);
+  color: var(--green);
+  border-radius: 2px;
+}
+.tab .tab-badge.tb-news {
+  background: rgba(196,88,88,0.22);
+  color: var(--red);
+  font-family: var(--mono);
+  font-weight: 600;
+  animation: blink 1.6s ease infinite;
+}
+
+.col-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 18px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg1);
+}
+.col-title {
+  font-family: var(--serif);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--muted);
+}
+.col-action {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+  color: var(--muted);
+}
+.col-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.panel-pad { padding: 14px 18px; }
+
+/* ══ DRAFT ORDER ═════════════════════════════════════════════════ */
+.pick-row {
+  display: flex; align-items: center;
+  padding: 9px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  cursor: pointer;
+  transition: background var(--tr);
+  gap: 12px;
+  position: relative;
+}
+.pick-row::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: transparent;
+  transition: background var(--tr);
+}
+.pick-row:hover { background: var(--glass-hover); }
+.pick-row:hover::before { background: var(--border-gold); }
+.pick-row.on-clock {
+  background: linear-gradient(90deg, rgba(196,158,88,0.07) 0%, transparent 100%);
+}
+.pick-row.on-clock::before { background: var(--gold); }
+.pick-row.completed { opacity: 0.32; }
+.pick-row.completed::before { background: rgba(78,160,122,0.5); }
+.pick-row.selected:not(.on-clock) { background: var(--glass-hover); }
+.pick-row.selected:not(.on-clock)::before { background: var(--blue); opacity: 0.6; }
+.pick-row.followed {
+  background: linear-gradient(90deg, rgba(196,158,88,0.05), transparent);
+}
+.pick-row.followed::after {
+  content: '★';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold);
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.pick-num {
+  font-family: var(--serif);
+  font-size: 18px; font-weight: 600;
+  color: var(--muted);
+  width: 26px; text-align: right;
+  flex-shrink: 0; line-height: 1;
+}
+.on-clock .pick-num { color: var(--gold); }
+.pick-mid { flex: 1; min-width: 0; }
+.pick-abbr {
+  font-family: var(--serif);
+  font-size: 14px; font-weight: 700;
+  color: var(--white); line-height: 1.1;
+}
+.pick-detail {
+  font-size: 10px; color: var(--muted); line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.via { color: var(--amber); font-style: italic; }
+.pick-result {
+  font-family: var(--mono); font-size: 9px;
+  color: var(--green);
+  text-align: right; flex-shrink: 0;
+  max-width: 70px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.clock-tag {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px;
+  background: var(--gold); color: #000;
+  padding: 2px 5px; border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ══ BIG BOARD ═══════════════════════════════════════════════════ */
+.filter-bar {
+  display: flex; gap: 4px; align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg1);
+  flex-wrap: wrap;
+}
+.fb {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+.fb:hover { color: var(--white); border-color: var(--border-br); }
+.fb.active { color: var(--gold); border-color: var(--border-gold); background: var(--gold-dim); }
+
+.fb-sep {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 2px;
+  color: var(--muted);
+  opacity: 0.6;
+  padding: 0 4px 0 8px;
+  user-select: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.fb-sep:first-of-type { padding-left: 4px; }
+
+.board-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.bstat { padding: 10px 0; text-align: center; border-right: 1px solid var(--border); }
+.bstat:last-child { border-right: none; }
+.bstat-val {
+  font-family: var(--serif);
+  font-size: 22px; font-weight: 600; line-height: 1;
+}
+.bstat-lbl {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 1.5px;
+  color: var(--muted); margin-top: 3px;
+}
+
+.prospect-row {
+  display: flex; align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  gap: 11px;
+  transition: background var(--tr);
+}
+.prospect-row:hover { background: var(--glass-hover); }
+.prospect-row.drafted { opacity: 0.22; pointer-events: none; }
+.rank-num {
+  font-family: var(--serif);
+  font-size: 15px; font-weight: 600;
+  color: var(--muted);
+  width: 20px; text-align: right; flex-shrink: 0;
+}
+.pos-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pos-badge {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  width: 34px; text-align: center;
+}
+.p-QB   { background: rgba(80,144,200,0.12);  color: var(--blue);     border: 1px solid rgba(80,144,200,0.2); }
+.p-EDGE { background: rgba(196,88,88,0.10);   color: var(--red);      border: 1px solid rgba(196,88,88,0.2); }
+.p-OT,.p-OG,.p-C { background: rgba(78,160,122,0.10); color: var(--green); border: 1px solid rgba(78,160,122,0.2); }
+.p-WR   { background: rgba(200,120,64,0.10);  color: var(--amber);    border: 1px solid rgba(200,120,64,0.2); }
+.p-RB,.p-TE { background: rgba(196,158,88,0.10); color: var(--gold);  border: 1px solid rgba(196,158,88,0.2); }
+.p-S,.p-CB,.p-LB,.p-DT { background: rgba(136,120,184,0.10); color: var(--lavender); border: 1px solid rgba(136,120,184,0.2); }
+.dot-QB { background: var(--blue); }
+.dot-EDGE { background: var(--red); }
+.dot-OT,.dot-OG,.dot-C { background: var(--green); }
+.dot-WR { background: var(--amber); }
+.dot-RB,.dot-TE { background: var(--gold); }
+.dot-S,.dot-CB,.dot-LB,.dot-DT { background: var(--lavender); }
+
+.p-info { flex: 1; min-width: 0; cursor: pointer; }
+.p-name {
+  font-size: 13px; font-weight: 600;
+  color: var(--white);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color var(--tr);
+}
+.p-info:hover .p-name { color: var(--gold-light); }
+.p-school { font-size: 10px; color: var(--muted); }
+.grade-ring {
+  width: 36px; height: 36px;
+  flex-shrink: 0;
+  position: relative;
+}
+.grade-ring svg { transform: rotate(-90deg); }
+.grade-val {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+}
+.p-picked-tag {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px;
+  color: var(--muted);
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(78,160,122,0.08);
+  border: 1px solid rgba(78,160,122,0.2);
+  color: var(--green);
+  opacity: 0.7;
+}
+
+/* ══ MY MOCK PANEL ═══════════════════════════════════════════════ */
+.mock-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.mock-stats {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 14px;
+  margin-top: 10px;
+}
+.mock-stat-val {
+  font-family: var(--serif);
+  font-size: 26px; font-weight: 700;
+  color: var(--white); line-height: 1;
+}
+.mock-stat-lbl {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 1.5px;
+  color: var(--muted); margin-top: 5px;
+}
+.mock-slots-head {
+  padding: 10px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 2px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.mock-clear-btn {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+.mock-clear-btn:hover {
+  border-color: rgba(196,88,88,0.35);
+  color: var(--red);
+}
+.mock-slot {
+  display: grid;
+  grid-template-columns: 28px 110px 1fr 86px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  border-left: 2px solid transparent;
+  transition: background var(--tr);
+}
+.mock-slot:hover { background: rgba(255,255,255,0.02); }
+.mock-slot.live {
+  background: linear-gradient(90deg, rgba(196,158,88,0.08), transparent);
+  border-left-color: var(--gold);
+}
+.mock-slot.done { opacity: 0.75; }
+.mock-slot.hit { border-left-color: var(--green); }
+.mock-slot.close { border-left-color: var(--gold); }
+.mock-slot.miss { border-left-color: rgba(88,83,80,0.5); }
+.mslot-num {
+  font-family: var(--serif);
+  font-size: 17px; font-weight: 600;
+  color: var(--muted); text-align: right;
+  line-height: 1;
+}
+.mock-slot.live .mslot-num { color: var(--gold); }
+.mock-slot.done .mslot-num { color: var(--muted); }
+.mslot-team { min-width: 0; }
+.mslot-abbr {
+  font-family: var(--serif); font-size: 13px; font-weight: 700;
+  color: var(--white); line-height: 1.1;
+}
+.mslot-full {
+  font-size: 9px; color: var(--muted); line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mslot-select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: var(--sans); font-size: 11px;
+  padding: 5px 26px 5px 9px; border-radius: var(--r);
+  outline: none; cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23C49E58' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px;
+  transition: border-color var(--tr);
+  text-overflow: ellipsis;
+}
+.mslot-select:hover { border-color: var(--border-br); }
+.mslot-select:focus { border-color: var(--border-gold); }
+.mslot-select option { background: #1a1a1a; color: var(--white); }
+.mslot-select optgroup {
+  background: #0f0f0f; color: var(--gold);
+  font-style: normal; font-weight: 600;
+}
+.mslot-select.has-value { border-color: rgba(196,158,88,0.2); }
+.mslot-result {
+  display: flex; flex-direction: column; gap: 1px;
+  min-width: 0;
+}
+.mslot-r-you { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mslot-r-you strong { color: var(--white); font-weight: 500; }
+.mslot-r-actual { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mslot-r-actual strong { color: var(--gold-light); font-weight: 500; }
+.mslot-status {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 1px; font-weight: 500;
+  padding: 3px 6px; border-radius: 3px;
+  text-align: center;
+  white-space: nowrap;
+}
+.mslot-status.s-hit { background: rgba(78,160,122,0.18); color: var(--green); }
+.mslot-status.s-close { background: rgba(196,158,88,0.18); color: var(--gold); }
+.mslot-status.s-miss { background: rgba(88,83,80,0.2); color: var(--muted); }
+.mslot-status.s-live {
+  background: rgba(196,158,88,0.22); color: var(--gold);
+  animation: blink 1.4s ease infinite;
+}
+.mslot-status.s-pending { color: var(--muted); opacity: 0.6; }
+.mslot-status.s-none { color: var(--muted); opacity: 0.35; }
+
+/* ══ WAR ROOM ════════════════════════════════════════════════════ */
+.war-tabs { display: grid; grid-template-columns: repeat(4,1fr); }
+.war-panel { display: none; flex-direction: column; overflow-y: auto; flex:1; }
+.war-panel.active { display: flex; }
+
+/* On Clock section */
+.clock-section {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: linear-gradient(160deg, rgba(196,158,88,0.05) 0%, transparent 60%);
+}
+.clock-eyebrow {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 3px;
+  color: var(--gold);
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 10px;
+}
+.clock-pick-no {
+  font-family: var(--serif);
+  font-size: 11px; letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.clock-team-name {
+  font-family: var(--serif);
+  font-size: 24px; font-weight: 700; font-style: italic;
+  color: var(--white); line-height: 1.05;
+  margin-bottom: 3px;
+}
+.clock-gm {
+  font-size: 10px; color: var(--muted);
+  margin-bottom: 12px;
+}
+.need-strip { display: flex; gap: 5px; flex-wrap: wrap; }
+.need-pill {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+.np-1 { color: var(--red);     border-color: rgba(196,88,88,0.3);    background: rgba(196,88,88,0.08); }
+.np-2 { color: var(--amber);   border-color: rgba(200,120,64,0.3);   background: rgba(200,120,64,0.08); }
+.np-3 { color: var(--platinum);border-color: rgba(138,150,164,0.3);  background: rgba(138,150,164,0.06); }
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--muted);
+}
+.tend-item {
+  display: flex; gap: 8px;
+  font-size: 11px; line-height: 1.5;
+  color: var(--text); margin-bottom: 6px;
+}
+.tend-item::before {
+  content: '—'; color: var(--border-gold); flex-shrink: 0;
+  font-size: 12px; line-height: 1.5;
+}
+
+.gm-section, .trade-log {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.trade-log { max-height: 150px; overflow-y: auto; }
+.trade-log-empty {
+  font-size: 10px; color: var(--muted); font-style: italic;
+}
+.trade-entry {
+  font-size: 10px; line-height: 1.5;
+  color: var(--text); margin-bottom: 5px;
+  padding: 6px 9px;
+  background: rgba(196,158,88,0.04);
+  border: 1px solid rgba(196,158,88,0.1);
+  border-radius: 3px;
+  animation: fadeIn 0.3s ease;
+}
+.trade-entry .te-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 1px;
+  color: var(--gold); display: flex; gap: 6px;
+  margin-bottom: 3px;
+}
+.te-grade {
+  font-family: var(--serif); font-size: 10px; font-style: italic;
+  padding: 1px 5px; border-radius: 2px;
+}
+.te-grade.good-a { background: rgba(78,160,122,0.15); color: var(--green); }
+.te-grade.good-b { background: rgba(196,158,88,0.12); color: var(--gold); }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+
+.ai-section {
+  padding: 14px 20px;
+  flex: 1; display: flex; flex-direction: column; min-height: 0;
+}
+.ai-btn {
+  font-family: var(--serif);
+  font-size: 13px; font-weight: 600; letter-spacing: 1px;
+  padding: 9px 0;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  border-radius: var(--r);
+  cursor: pointer; width: 100%;
+  margin-bottom: 12px;
+  transition: all var(--tr);
+  flex-shrink: 0;
+}
+.ai-btn:hover {
+  background: rgba(196,158,88,0.18);
+  border-color: var(--gold);
+  color: var(--white);
+  box-shadow: 0 0 20px rgba(196,158,88,0.12);
+}
+.ai-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ai-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  font-size: 11px; line-height: 1.7;
+  color: var(--text);
+}
+.ai-pred-name {
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 700; font-style: italic;
+  color: var(--gold-light);
+  display: block; margin-bottom: 6px;
+}
+.ai-thinking {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+}
+.ai-dots span { animation: dotblink 1.2s infinite; opacity: 0; }
+.ai-dots span:nth-child(2) { animation-delay: 0.2s; }
+.ai-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotblink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+
+/* ══ CONSENSUS PANEL ═════════════════════════════════════════════ */
+.consensus-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.consensus-pick {
+  font-family: var(--serif);
+  font-size: 11px; letter-spacing: 2px; color: var(--muted);
+  margin-bottom: 4px;
+}
+.consensus-team {
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 700; font-style: italic;
+  color: var(--white);
+}
+.consensus-list { padding: 6px 0; }
+.cons-entry {
+  display: grid; grid-template-columns: 70px 1fr;
+  gap: 12px; align-items: center;
+  padding: 10px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.cons-src {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+  color: var(--gold);
+}
+.cons-pick-name {
+  font-family: var(--serif); font-size: 15px; font-weight: 600; font-style: italic;
+  color: var(--white); line-height: 1.2;
+}
+.cons-pick-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.consensus-summary {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text); line-height: 1.5;
+}
+.consensus-summary strong { color: var(--gold); }
+
+/* ══ LEADERBOARD ═════════════════════════════════════════════════ */
+.lb-row {
+  display: grid;
+  grid-template-columns: 26px 42px 1fr auto;
+  align-items: center;
+  padding: 8px 18px;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.lb-rank {
+  font-family: var(--serif); font-size: 15px; font-weight: 600;
+  color: var(--muted); text-align: right;
+}
+.lb-row.top-3 .lb-rank { color: var(--gold); }
+.lb-abbr {
+  font-family: var(--serif); font-size: 14px; font-weight: 700;
+  color: var(--white);
+}
+.lb-picks { font-size: 10px; color: var(--muted); }
+.lb-val {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--gold-light);
+}
+.lb-header {
+  padding: 12px 18px 8px;
+  display: flex; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ══ NEWS PANEL ══════════════════════════════════════════════════ */
+.news-entry {
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  animation: newsIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  position: relative;
+}
+@keyframes newsIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+.news-entry.ne-breaking {
+  background: linear-gradient(90deg, rgba(196,88,88,0.06), transparent 70%);
+  border-left: 2px solid var(--red);
+  padding-left: 16px;
+}
+.news-entry.ne-breaking::before {
+  content: 'BREAKING';
+  position: absolute; top: 6px; right: 12px;
+  font-family: var(--mono);
+  font-size: 7px; letter-spacing: 1.5px;
+  color: var(--red);
+  padding: 1px 5px;
+  background: rgba(196,88,88,0.15);
+  border: 1px solid rgba(196,88,88,0.3);
+  border-radius: 2px;
+  animation: blink 1.3s ease infinite;
+}
+.news-entry.ne-tweet {
+  border-left: 2px solid rgba(80,144,200,0.3);
+  padding-left: 16px;
+}
+.news-entry.ne-tweet.ne-breaking {
+  border-left-color: var(--red);
+}
+.news-entry.ne-article {
+  border-left: 2px solid rgba(196,158,88,0.15);
+  padding-left: 16px;
+}
+.ne-meta {
+  display: flex; gap: 6px; align-items: center;
+  font-size: 10px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.ne-source {
+  font-family: var(--sans);
+  font-size: 11px; font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0;
+}
+.ne-handle {
+  font-family: var(--mono);
+  font-size: 10px; font-weight: 400;
+  color: var(--blue);
+  letter-spacing: 0;
+}
+.ne-outlet {
+  font-family: var(--sans);
+  font-size: 10px; font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0;
+}
+.ne-time {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.ne-tag {
+  font-family: var(--mono);
+  padding: 2px 6px; border-radius: 2px;
+  font-size: 8px; letter-spacing: 1px; font-weight: 500;
+}
+.ne-tag-trade { background: rgba(200,120,64,0.14); color: var(--amber); }
+.ne-tag-rumor { background: rgba(136,120,184,0.14); color: var(--lavender); }
+.ne-tag-report { background: rgba(80,144,200,0.14); color: var(--blue); }
+.ne-tag-alert { background: rgba(196,88,88,0.14); color: var(--red); }
+.ne-tag-pick { background: rgba(78,160,122,0.14); color: var(--green); }
+.ne-tag-breaking { background: rgba(196,88,88,0.18); color: var(--red); animation: blink 1.4s infinite; }
+.ne-tag-visit { background: rgba(196,158,88,0.12); color: var(--gold); }
+.ne-text {
+  font-size: 12px; line-height: 1.5; color: var(--text);
+  font-family: var(--sans);
+}
+
+/* ══ FOLLOW BANNER ═══════════════════════════════════════════════ */
+.follow-banner {
+  display: none; align-items: center; gap: 16px;
+  padding: 0 20px;
+  height: 38px;
+  background: var(--bg1);
+  border-top: 1px solid var(--border-gold);
+  flex-shrink: 0;
+  position: relative; z-index: 2;
+}
+.follow-banner.show { display: flex; }
+.fb-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 2px; color: var(--gold);
+}
+.fb-team {
+  font-family: var(--serif);
+  font-size: 16px; font-weight: 700; font-style: italic;
+  color: var(--white);
+}
+.fb-info {
+  font-size: 11px; color: var(--text);
+}
+.fb-info strong { color: var(--gold-light); font-weight: 600; }
+.fb-close {
+  margin-left: auto;
+  background: transparent; border: none; color: var(--muted);
+  cursor: pointer; font-size: 14px;
+  transition: color var(--tr);
+}
+.fb-close:hover { color: var(--white); }
+.fb-warning {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px;
+  padding: 3px 8px;
+  background: rgba(196,88,88,0.12);
+  color: var(--red);
+  border-radius: 3px;
+  border: 1px solid rgba(196,88,88,0.25);
+  animation: blink 1.2s infinite;
+}
+
+/* ══ MODAL ═══════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.82);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: 1px solid rgba(196,158,88,0.3);
+  border-radius: 10px;
+  max-height: 85vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(12px);
+  transition: transform 0.28s cubic-bezier(0.34,1.3,0.64,1);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+}
+.modal.trade-modal { width: min(720px, 95vw); }
+.modal.prospect-modal { width: min(680px, 95vw); }
+.modal-overlay.open .modal { transform: none; }
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.modal-title {
+  font-family: var(--serif);
+  font-size: 18px; font-weight: 700; font-style: italic;
+  color: var(--white);
+}
+.modal-title span { color: var(--gold); }
+.modal-close {
+  width: 28px; height: 28px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all var(--tr);
+}
+.modal-close:hover { border-color: var(--border-br); color: var(--white); }
+
+/* Trade modal body */
+.tm-body {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  flex: 1; min-height: 0; overflow: hidden;
+}
+.trade-side {
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+.trade-side:first-child { border-right: 1px solid var(--border); }
+.trade-side:last-child { border-left: 1px solid var(--border); }
+.trade-arrow-col {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 8px; color: var(--gold);
+}
+.trade-arrow-col svg { opacity: 0.6; }
+.ts-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 2px; color: var(--muted);
+  margin-bottom: 12px;
+}
+.ts-team-select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: var(--sans); font-size: 13px;
+  padding: 8px 12px; border-radius: var(--r);
+  margin-bottom: 14px;
+  cursor: pointer; appearance: none; outline: none;
+  transition: border-color var(--tr);
+}
+.ts-team-select:focus { border-color: var(--border-gold); }
+.ts-team-select option { background: #1a1a1a; }
+.ts-picks-label {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1.5px;
+  color: var(--muted); margin-bottom: 8px;
+}
+.ts-val-total {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--gold-light); margin-top: 10px;
+  padding-top: 10px; border-top: 1px dashed var(--border);
+}
+.pick-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; margin-bottom: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all var(--tr);
+  user-select: none;
+}
+.pick-chip:hover { border-color: var(--border-gold); background: var(--gold-dim); }
+.pick-chip.selected {
+  border-color: var(--gold);
+  background: rgba(196,158,88,0.1);
+}
+.pick-chip .pn {
+  font-family: var(--serif);
+  font-size: 15px; font-weight: 600;
+  color: var(--muted); width: 22px; text-align: right;
+}
+.pick-chip.selected .pn { color: var(--gold); }
+.pick-chip .pt {
+  font-size: 11px; font-weight: 500;
+  color: var(--white); flex: 1;
+}
+.pc-val {
+  font-family: var(--mono); font-size: 9px;
+  color: var(--gold-light);
+}
+.pc-check {
+  width: 14px; height: 14px;
+  border: 1px solid var(--border); border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 9px; color: transparent;
+  transition: all var(--tr);
+}
+.pick-chip.selected .pc-check {
+  background: var(--gold); border-color: var(--gold); color: #000;
+}
+.comp-row {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 12px;
+}
+.comp-input {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--sans); font-size: 12px;
+  padding: 7px 12px; border-radius: var(--r);
+  outline: none; transition: border-color var(--tr);
+}
+.comp-input::placeholder { color: var(--muted); }
+.comp-input:focus { border-color: var(--border-gold); }
+.comp-label {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1.5px; color: var(--muted);
+  white-space: nowrap;
+}
+.modal-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.trade-preview {
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+}
+.trade-preview strong { color: var(--gold-light); font-weight: 500; }
+.btn-cancel {
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all var(--tr);
+}
+.btn-cancel:hover { color: var(--white); border-color: var(--border-br); }
+.btn-confirm {
+  font-family: var(--serif);
+  font-size: 14px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 8px 22px;
+  border: 1px solid var(--gold);
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all var(--tr);
+}
+.btn-confirm:hover {
+  background: rgba(196,158,88,0.2);
+  color: var(--white);
+  box-shadow: 0 0 18px rgba(196,158,88,0.15);
+}
+.btn-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Prospect Modal */
+.pm-body {
+  display: grid; grid-template-columns: 1fr 1.5fr;
+  flex: 1; min-height: 0; overflow: hidden;
+}
+.pm-left {
+  padding: 22px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto;
+}
+.pm-right { padding: 22px; overflow-y: auto; }
+.pm-pos-badge {
+  display: inline-block;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px;
+  padding: 3px 10px;
+  border-radius: 100px; align-self: flex-start;
+}
+.pm-name {
+  font-family: var(--serif);
+  font-size: 28px; font-weight: 700; font-style: italic;
+  color: var(--white); line-height: 1.1;
+}
+.pm-meta {
+  font-size: 12px; color: var(--muted);
+  display: flex; gap: 12px;
+}
+.pm-big-grade {
+  padding: 14px; border-radius: var(--r);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.pm-big-grade-val {
+  font-family: var(--serif);
+  font-size: 40px; font-weight: 700;
+  line-height: 1;
+}
+.pm-big-grade-lbl {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 2px;
+  color: var(--muted); margin-top: 4px;
+}
+.pm-combine { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pm-combine-cell {
+  padding: 10px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+.pm-c-val {
+  font-family: var(--mono); font-size: 13px; font-weight: 500;
+  color: var(--white);
+}
+.pm-c-lbl {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px;
+  color: var(--muted); margin-top: 3px;
+}
+.pm-section {
+  margin-bottom: 18px;
+}
+.pm-sec-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 2px;
+  color: var(--gold); margin-bottom: 8px;
+}
+.pm-report { font-size: 12px; color: var(--text); line-height: 1.6; }
+.pm-trait {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 11px; line-height: 1.5; color: var(--text);
+  margin-bottom: 5px;
+}
+.pm-trait.pos::before { content: '✓'; color: var(--green); flex-shrink: 0; }
+.pm-trait.neg::before { content: '!'; color: var(--amber); flex-shrink: 0; }
+.pm-comp {
+  padding: 10px 12px;
+  background: var(--gold-dim);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--r);
+  font-family: var(--serif); font-size: 14px; font-style: italic;
+  color: var(--gold-light);
+}
+.pm-comp .lbl {
+  font-family: var(--mono); font-size: 8px; font-style: normal;
+  letter-spacing: 1.5px; color: var(--muted);
+  display: block; margin-bottom: 3px;
+}
+.pm-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+}
+.pm-stat-cell {
+  padding: 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  text-align: center;
+}
+.pm-s-val {
+  font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--white);
+}
+.pm-s-lbl { font-family: var(--mono); font-size: 8px; color: var(--muted); margin-top: 3px; }
+
+/* ══ TOAST ═══════════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg3);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  font-family: var(--serif);
+  font-size: 14px; font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 100px;
+  z-index: 200;
+  opacity: 0; pointer-events: none;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  max-width: 80vw;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.grade {
+  bottom: 80px;
+  background: var(--bg3);
+  border-top: 1px solid var(--gold);
+  box-shadow: 0 0 32px rgba(196,158,88,0.2);
+}
+
+/* Trade grade card */
+.grade-card {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) scale(0.92);
+  background: var(--bg2);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 28px 36px;
+  z-index: 201;
+  opacity: 0; pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.34,1.3,0.64,1);
+  text-align: center;
+  min-width: 380px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 60px rgba(196,158,88,0.15);
+}
+.grade-card.show {
+  opacity: 1;
+  transform: translate(-50%,-50%) scale(1);
+}
+.gc-label {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 3px; color: var(--gold);
+  margin-bottom: 6px;
+}
+.gc-teams {
+  font-family: var(--serif);
+  font-size: 18px; font-weight: 700; font-style: italic;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+.gc-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 16px; align-items: center;
+  margin-bottom: 14px;
+}
+.gc-side {
+  padding: 12px;
+  background: var(--bg3);
+  border-radius: var(--r);
+}
+.gc-side-abbr {
+  font-family: var(--serif); font-size: 16px; font-weight: 700;
+  color: var(--white);
+}
+.gc-side-val {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--gold-light); margin-top: 2px;
+}
+.gc-arrow {
+  font-size: 20px; color: var(--gold-light);
+}
+.gc-verdict {
+  font-family: var(--serif);
+  font-size: 24px; font-weight: 700; font-style: italic;
+}
+.gc-verdict.win { color: var(--green); }
+.gc-verdict.even { color: var(--gold); }
+.gc-verdict.loss { color: var(--red); }
+.gc-diff {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+  color: var(--muted); margin-top: 4px;
+}
+
+/* ══ BREAKING TRADE ALERT ═══════════════════════════════════════════ */
+.trade-alert-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(3,2,4,0.88);
+  backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+  padding: 20px;
+}
+.trade-alert-overlay.show { opacity: 1; pointer-events: all; }
+.trade-alert-card {
+  background: linear-gradient(165deg, #1c1618 0%, #0c0b0d 100%);
+  border: 1px solid rgba(196,158,88,0.35);
+  border-top: 1px solid rgba(196,158,88,0.6);
+  border-radius: 14px;
+  width: min(720px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 26px 32px 22px;
+  box-shadow:
+    0 40px 120px rgba(0,0,0,0.85),
+    0 0 80px rgba(196,158,88,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+  transform: translateY(30px) scale(0.94);
+  transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.25);
+  position: relative;
+}
+.trade-alert-overlay.show .trade-alert-card { transform: translateY(0) scale(1); }
+
+/* Gold shimmer accent */
+.trade-alert-card::before {
+  content: '';
+  position: absolute; top: 0; left: 15%; right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.6;
+}
+
+.ta-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ta-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  background: rgba(196,88,88,0.14);
+  border: 1px solid rgba(196,88,88,0.45);
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 2.5px; font-weight: 600;
+}
+.ta-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red);
+  animation: blink 1.2s ease infinite;
+}
+.ta-source {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 1.2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.ta-source strong { color: var(--gold); font-weight: 500; }
+
+.ta-teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+.ta-team {
+  padding: 20px 18px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color 0.3s ease;
+}
+.ta-team:hover { border-color: rgba(196,158,88,0.2); }
+.ta-team-abbr {
+  font-family: var(--serif);
+  font-size: 44px; font-weight: 700; font-style: italic;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.ta-team-name {
+  font-size: 11px; color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ta-side-label {
+  font-family: var(--mono);
+  font-size: 8px; letter-spacing: 2.5px; font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ta-side-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196,158,88,0.3), transparent);
+}
+.ta-assets { display: flex; flex-direction: column; gap: 6px; }
+.ta-asset {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  animation: assetIn 0.4s ease both;
+}
+@keyframes assetIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.ta-asset-icon {
+  color: var(--gold);
+  flex-shrink: 0;
+  font-size: 11px;
+  width: 12px;
+}
+.ta-asset-label {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 14px; font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+}
+.ta-asset-meta {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.5px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.ta-asset.ta-player .ta-asset-icon { color: var(--blue); }
+.ta-asset.ta-future .ta-asset-icon { color: var(--amber); }
+.ta-asset.ta-empty {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  justify-content: center;
+  font-style: italic;
+  font-size: 11px;
+  padding: 12px;
+}
+
+.ta-arrow {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold-light);
+  padding-top: 48px;
+  animation: arrowPulse 2.2s ease infinite;
+  flex-shrink: 0;
+}
+@keyframes arrowPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.ta-grade {
+  padding: 14px 20px;
+  background: linear-gradient(90deg, rgba(196,158,88,0.1) 0%, rgba(196,158,88,0.03) 50%, rgba(196,158,88,0.1) 100%);
+  border: 1px solid rgba(196,158,88,0.25);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.ta-grade-values {
+  display: flex; justify-content: center; align-items: baseline; gap: 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+}
+.ta-gv-sep { color: var(--muted); font-size: 16px; }
+.ta-gv-lbl { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+.ta-verdict {
+  font-family: var(--serif);
+  font-size: 22px; font-weight: 700; font-style: italic;
+  margin-bottom: 3px;
+  letter-spacing: 0.5px;
+}
+.ta-verdict-win { color: var(--green); }
+.ta-verdict-even { color: var(--gold); }
+.ta-verdict-loss { color: var(--red); }
+.ta-diff {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1.2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.ta-details {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.55;
+  font-style: italic;
+  text-align: center;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+  border-left: 2px solid rgba(196,158,88,0.3);
+  border-right: 2px solid rgba(196,158,88,0.3);
+}
+.ta-actions {
+  display: flex; gap: 10px; justify-content: space-between;
+  align-items: center;
+  padding-top: 6px;
+}
+.ta-autodismiss {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px;
+  color: var(--muted);
+}
+.ta-close {
+  padding: 9px 22px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px; font-weight: 500;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all var(--tr);
+}
+.ta-close:hover {
+  color: var(--white);
+  border-color: var(--border-br);
+  background: rgba(255,255,255,0.03);
+}
+
+@keyframes rowFlash {
+  0%,100% { background: transparent; }
+  30% { background: rgba(196,158,88,0.1); }
+}
+.row-flash { animation: rowFlash 1s ease; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+.pick-row { animation: slideIn 0.2s ease both; }
+@keyframes boardIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+.prospect-row { animation: boardIn 0.25s ease both; }
+
+/* ══ MOBILE NAV (hidden on desktop, shown ≤900px) ══════════════════ */
+.mobile-nav { display: none; }
+
+.mob-tab {
+  flex: 1;
+  padding: 12px 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--tr);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mob-tab:active { background: var(--glass-hover); }
+.mob-tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: var(--gold-dim);
+}
+
+/* ══ TOUCH DEVICES — always show hover-triggered UI ═══════════════ */
+@media (hover: none) {
+  .pick-row:hover { background: transparent; }
+  .pick-row:hover::before { background: transparent; }
+  .prospect-row:hover { background: transparent; }
+  .mark-btns { opacity: 1; }
+  /* Remove the blue tap highlight on iOS for all interactive surfaces */
+  button, select, a, [onclick] {
+    -webkit-tap-highlight-color: rgba(196,158,88,0.15);
+    touch-action: manipulation;
+  }
+}
+
+/* ══ TABLET & MOBILE (≤900px) ═════════════════════════════════════ */
+@media (max-width: 900px) {
+  body { font-size: 14px; }
+
+  /* ─── Header: wrap into two rows, compact elements ─── */
+  header {
+    height: auto;
+    min-height: 56px;
+    padding: 10px 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { gap: 6px; }
+  .brand-yr { font-size: 26px; }
+  .brand-nm { font-size: 10px; letter-spacing: 2px; }
+  .hdr-sep { display: none; }
+
+  .shot-clock { gap: 8px; padding: 0; }
+  .sc-ring { width: 38px; height: 38px; }
+  .sc-ring svg { width: 38px; height: 38px; }
+  .sc-ring svg circle { cx: 19; cy: 19; r: 15; }
+  .sc-time { font-size: 9px; }
+  .sc-value { font-size: 12px; }
+  .sc-label { font-size: 7px; }
+
+  .run-alert {
+    order: 99;
+    flex-basis: 100%;
+    justify-content: center;
+    font-size: 9px;
+  }
+
+  .hdr-chips {
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .live-sync-wrap { padding: 4px 8px; }
+  .ls-toggle span { font-size: 9px; }
+  .follow-sel {
+    max-width: 130px;
+    font-size: 16px; /* prevent iOS zoom */
+    padding: 7px 26px 7px 10px;
+  }
+  .pick-counter { font-size: 12px; }
+
+  /* ─── Scarcity strip: tighter but still scrollable ─── */
+  .scarcity-strip { padding: 0 12px; gap: 10px; }
+  .scarcity-label { font-size: 8px; }
+  .scarcity-label .sl-sub { display: none; }
+
+  /* ─── News ticker: unchanged scrolling behavior ─── */
+  .news-ticker { height: 26px; }
+  .news-label { font-size: 7px; padding: 0 10px; }
+
+  /* ─── Mobile nav: visible ─── */
+  .mobile-nav {
+    display: flex;
+    background: var(--bg1);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  /* ─── Columns: single active column full-width ─── */
+  .main { grid-template-columns: 1fr; }
+  .col {
+    display: none;
+    border-right: none;
+  }
+  .col.mobile-active { display: flex; }
+
+  /* ─── Tabs inside columns: slightly more padding for touch ─── */
+  .tab { padding: 12px 6px; font-size: 9px; letter-spacing: 1.2px; }
+
+  /* ─── Pick rows & prospect rows: bigger touch targets ─── */
+  .pick-row { padding: 12px 16px; }
+  .prospect-row { padding: 12px 14px; gap: 10px; }
+
+  /* ─── Mock slots: stack vertical, bigger select ─── */
+  .mock-slot {
+    grid-template-columns: 28px 1fr 90px;
+    grid-template-rows: auto auto;
+    gap: 8px 10px;
+    padding: 12px 14px;
+  }
+  .mslot-num { grid-row: span 2; }
+  .mslot-team { min-width: 0; }
+  .mslot-select {
+    grid-column: 2 / span 2;
+    font-size: 16px; /* prevent iOS zoom */
+    padding: 10px 30px 10px 12px;
+  }
+  .mslot-result { grid-column: 2; }
+  .mslot-status { grid-column: 3; grid-row: 1; }
+
+  /* ─── War Room: tighter padding ─── */
+  .clock-section { padding: 16px 14px 12px; }
+  .clock-team-name { font-size: 20px; }
+  .gm-section, .trade-log, .ai-section { padding: 12px 14px; }
+
+  /* ─── Follow banner: wraps gracefully ─── */
+  .follow-banner {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 38px;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  .fb-team { font-size: 14px; }
+  .fb-info { font-size: 10px; flex: 1; min-width: 100%; order: 10; }
+
+  /* ─── Trade Builder Modal: stack teams vertically ─── */
+  .modal.trade-modal { width: 100%; max-height: 100vh; border-radius: 0; }
+  .tm-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto 1fr;
+    overflow-y: auto;
+  }
+  .trade-side { border-right: none !important; border-left: none !important; }
+  .trade-side:first-child { border-bottom: 1px solid var(--border); }
+  .trade-side:last-child { border-top: 1px solid var(--border); }
+  .trade-arrow-col {
+    padding: 6px 0;
+    transform: rotate(90deg);
+  }
+  .modal-foot { flex-direction: column; gap: 10px; align-items: stretch; }
+  .modal-foot > div { justify-content: flex-end; }
+  .ts-team-select, .comp-input { font-size: 16px; } /* prevent iOS zoom */
+
+  /* ─── Prospect Modal: single column ─── */
+  .modal.prospect-modal { width: 100%; max-height: 100vh; border-radius: 0; }
+  .pm-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow-y: auto;
+  }
+  .pm-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .pm-name { font-size: 24px; }
+  .pm-big-grade-val { font-size: 36px; }
+
+  /* ─── Trade Alert Modal: stack teams ─── */
+  .trade-alert-card {
+    width: 100%;
+    min-width: 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px 18px 16px;
+  }
+  .ta-teams { grid-template-columns: 1fr; gap: 10px; }
+  .ta-arrow {
+    padding: 4px 0;
+    transform: rotate(90deg);
+  }
+  .ta-team { padding: 14px 14px; }
+  .ta-team-abbr { font-size: 34px; }
+  .ta-team-name { margin-bottom: 12px; font-size: 10px; }
+
+  /* ─── Grade card popup ─── */
+  .grade-card {
+    min-width: 0;
+    width: calc(100vw - 28px);
+    padding: 22px 20px;
+  }
+
+  /* ─── Modals: close button gets bigger tap target ─── */
+  .modal-close { width: 36px; height: 36px; font-size: 16px; }
+
+  /* ─── Filter bar: horizontal scroll on narrow screens ─── */
+  .filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 10px 12px;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: none;
+  }
+  .filter-bar::-webkit-scrollbar { height: 0; display: none; }
+  .fb {
+    flex-shrink: 0;
+    padding: 5px 12px;       /* bigger tap target than desktop's 3px 10px */
+    font-size: 9px;
+  }
+  .fb-sep {
+    flex-shrink: 0;
+    padding: 0 3px 0 6px;    /* tighter to save horizontal space */
+  }
+
+  /* ─── Smooth iOS scroll everywhere ─── */
+  .col-scroll, .war-panel, .pm-right, .pm-left, .tm-body,
+  #big-board, #draft-order, #news-feed, #capital-list, #mock-slots,
+  .trade-alert-card, .modal {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ─── Leaderboard rows: tighter ─── */
+  .lb-row { padding: 10px 14px; }
+
+  /* ─── News entries: normal padding ─── */
+  .news-entry { padding: 12px 14px; }
+  .ne-text { font-size: 13px; }
+}
+
+/* ══ SMALL PHONES (≤420px) ═══════════════════════════════════════ */
+@media (max-width: 420px) {
+  header { padding: 8px 10px; gap: 8px; }
+  .brand-yr { font-size: 22px; }
+  .brand-nm { display: none; }
+  .follow-sel { max-width: 110px; font-size: 16px; }
+  .pick-counter { font-size: 11px; }
+
+  .mob-tab { padding: 11px 4px; font-size: 9px; letter-spacing: 1px; }
+
+  .tab { font-size: 8.5px; letter-spacing: 1px; padding: 11px 4px; }
+
+  .clock-team-name { font-size: 18px; }
+  .ta-team-abbr { font-size: 30px; }
+  .pm-name { font-size: 22px; }
+
+  .scarcity-strip { height: 32px; }
+  .scarcity-label { font-size: 7px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <span class="brand-yr">2026</span>
+    <span class="brand-nm">NFL Draft</span>
+  </div>
+  <div class="hdr-sep"></div>
+
+  <!-- SHOT CLOCK -->
+  <div class="shot-clock waiting" id="shot-clock">
+    <div class="sc-ring" id="sc-ring">
+      <svg width="44" height="44" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+        <circle cx="22" cy="22" r="18" fill="none" stroke="var(--muted)" stroke-width="2"
+          stroke-dasharray="113" stroke-dashoffset="113" stroke-linecap="round"
+          id="sc-progress" style="transition:stroke-dashoffset 1s linear"/>
+      </svg>
+      <div class="sc-time" id="sc-time">—:—</div>
+    </div>
+    <div class="sc-text">
+      <div class="sc-label">PICK CLOCK</div>
+      <div class="sc-value" id="sc-value">Awaiting Start</div>
+    </div>
+  </div>
+
+  <div class="hdr-sep"></div>
+
+  <!-- POSITION RUN ALERT -->
+  <div class="run-alert" id="run-alert">
+    <span class="live-dot"></span>
+    <span id="run-alert-text">POSITION RUN</span>
+  </div>
+
+  <!-- CHIPS -->
+  <div class="hdr-chips">
+    <div class="live-sync-wrap" id="ls-wrap">
+      <button class="ls-toggle" id="ls-toggle" onclick="toggleLiveSync()" title="Continuously pulls confirmed picks from Schefter, Rapoport, NFL Network, ESPN. The next sync fires as soon as the previous one completes — as close to real-time as possible.">
+        <div class="ls-dot"></div>
+        <span id="ls-label">LIVE SYNC · OFF</span>
+      </button>
+      <span class="ls-status" id="ls-status"></span>
+      <button class="ls-toggle" onclick="syncNow()" title="Sync immediately" style="padding:0 4px">↻</button>
+    </div>
+    <select class="follow-sel" id="follow-sel" onchange="setFollowedTeam(this.value)">
+      <option value="">+ FOLLOW A TEAM</option>
+    </select>
+    <div class="pick-counter" id="pick-counter">Pick 1 of 102</div>
+  </div>
+</header>
+
+<!-- SCARCITY STRIP -->
+<div class="scarcity-strip">
+  <div class="scarcity-label">
+    ELITE TALENT LEFT
+    <span class="sl-sub">TOP-30 BIG BOARD, BY POSITION</span>
+  </div>
+  <div class="scarcity-sep"></div>
+  <div class="scarcity-items" id="scarcity-items"></div>
+</div>
+
+<!-- NEWS TICKER -->
+<div class="news-ticker">
+  <div class="news-label">NEWS</div>
+  <div class="news-scroll">
+    <div class="news-track" id="news-track"></div>
+  </div>
+</div>
+
+<!-- MOBILE COLUMN NAV (hidden on desktop) -->
+<div class="mobile-nav">
+  <button class="mob-tab" data-col="order" onclick="setMobileCol('order')">DRAFT ORDER</button>
+  <button class="mob-tab active" data-col="board" onclick="setMobileCol('board')">BIG BOARD</button>
+  <button class="mob-tab" data-col="room" onclick="setMobileCol('room')">WAR ROOM</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: DRAFT ORDER -->
+  <div class="col col-order">
+    <div class="tab-row">
+      <button class="tab active" onclick="setRound(1)">ROUND 1</button>
+      <button class="tab" onclick="setRound(2)">ROUND 2</button>
+      <button class="tab" onclick="setRound(3)">ROUND 3</button>
+    </div>
+    <div class="col-scroll" id="draft-order"></div>
+  </div>
+
+  <!-- CENTER: BIG BOARD -->
+  <div class="col col-board">
+    <div class="tab-row">
+      <button class="tab active" onclick="setCenterTab('board')">BIG BOARD</button>
+      <button class="tab" onclick="setCenterTab('mock')">MY MOCK<span class="tab-badge" id="mock-score-badge">0</span></button>
+    </div>
+    <!-- BOARD TAB -->
+    <div class="war-panel active" id="panel-board">
+      <div class="filter-bar" id="filter-bar">
+        <button class="fb active" data-pos="ALL">ALL</button>
+        <span class="fb-sep">OFF</span>
+        <button class="fb" data-pos="QB">QB</button>
+        <button class="fb" data-pos="RB">RB</button>
+        <button class="fb" data-pos="WR">WR</button>
+        <button class="fb" data-pos="TE">TE</button>
+        <button class="fb" data-pos="OL">OL</button>
+        <span class="fb-sep">DEF</span>
+        <button class="fb" data-pos="EDGE">EDGE</button>
+        <button class="fb" data-pos="DT">DT</button>
+        <button class="fb" data-pos="LB">LB</button>
+        <button class="fb" data-pos="DB">DB</button>
+      </div>
+      <div class="board-stats">
+        <div class="bstat"><div class="bstat-val" id="st-avail" style="color:var(--blue)">45</div><div class="bstat-lbl">AVAILABLE</div></div>
+        <div class="bstat"><div class="bstat-val" id="st-drafted" style="color:var(--muted)">0</div><div class="bstat-lbl">DRAFTED</div></div>
+        <div class="bstat"><div class="bstat-val" id="st-picks" style="color:var(--gold)">102</div><div class="bstat-lbl">PICKS LEFT</div></div>
+      </div>
+      <div style="flex:1;overflow-y:auto" id="big-board"></div>
+    </div>
+    <!-- MOCK TAB -->
+    <div class="war-panel" id="panel-mock">
+      <div class="mock-header">
+        <div class="section-label">YOUR MOCK VS. REALITY</div>
+        <div class="mock-stats">
+          <div>
+            <div class="mock-stat-val" id="mock-pts" style="color:var(--gold)">0</div>
+            <div class="mock-stat-lbl">POINTS</div>
+          </div>
+          <div>
+            <div class="mock-stat-val" id="mock-hits" style="color:var(--green)">0</div>
+            <div class="mock-stat-lbl">EXACT HITS</div>
+          </div>
+          <div>
+            <div class="mock-stat-val" id="mock-close" style="color:var(--amber)">0</div>
+            <div class="mock-stat-lbl">CLOSE</div>
+          </div>
+          <div>
+            <div class="mock-stat-val" id="mock-pct" style="color:var(--white)">—</div>
+            <div class="mock-stat-lbl">ACCURACY</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px">
+          Fill in your mock before the draft starts — predict all 32 Round 1 picks in advance. Each prediction auto-scores when the actual pick is reported:
+          <strong style="color:var(--green)">10 pts</strong> exact match ·
+          <strong style="color:var(--amber)">5 pts</strong> correct position.
+        </div>
+      </div>
+      <div class="mock-slots-head">
+        <span>ROUND 1 · YOUR PREDICTIONS</span>
+        <button class="mock-clear-btn" onclick="clearAllMockPredictions()">CLEAR ALL</button>
+      </div>
+      <div id="mock-slots" style="flex:1;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: WAR ROOM -->
+  <div class="col col-room">
+    <div class="tab-row war-tabs">
+      <button class="tab active" onclick="setRightTab('intel')">INTEL</button>
+      <button class="tab" onclick="setRightTab('consensus')">CONSENSUS</button>
+      <button class="tab" onclick="setRightTab('capital')">CAPITAL</button>
+      <button class="tab" id="news-tab-btn" onclick="setRightTab('news')">NEWS</button>
+    </div>
+
+    <!-- INTEL TAB -->
+    <div class="war-panel active" id="panel-intel">
+      <div class="clock-section">
+        <div class="clock-eyebrow"><div class="live-dot"></div>ON THE CLOCK</div>
+        <div class="clock-pick-no" id="clk-pick">PICK #1 · ROUND 1</div>
+        <div class="clock-team-name" id="clk-team">Las Vegas Raiders</div>
+        <div class="clock-gm" id="clk-gm">GM: John Spytek</div>
+        <div class="need-strip" id="clk-needs"></div>
+      </div>
+      <div class="gm-section">
+        <div class="section-label" style="margin-bottom:10px">GM Tendencies</div>
+        <div id="gm-tends"></div>
+      </div>
+      <div class="trade-log">
+        <div class="section-label" style="margin-bottom:8px">Trade History</div>
+        <div id="trade-history"><div class="trade-log-empty">No trades executed yet.</div></div>
+      </div>
+      <div class="ai-section">
+        <div class="section-label" style="margin-bottom:10px">AI Pick Prediction</div>
+        <button class="ai-btn" id="ai-btn" onclick="predict()">Predict Next Pick</button>
+        <div class="ai-body" id="ai-body">
+          <span style="color:var(--muted);font-style:italic;font-size:10px">Analysis of likely pick based on board state, needs, GM tendencies, and trades.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSENSUS TAB -->
+    <div class="war-panel" id="panel-consensus">
+      <div class="consensus-header">
+        <div class="consensus-pick" id="cons-pick">PICK #1 · ROUND 1</div>
+        <div class="consensus-team" id="cons-team">Las Vegas Raiders</div>
+      </div>
+      <div class="consensus-list" id="consensus-list"></div>
+      <div class="consensus-summary" id="consensus-summary"></div>
+    </div>
+
+    <!-- CAPITAL TAB -->
+    <div class="war-panel" id="panel-capital">
+      <div class="lb-header">
+        <span class="section-label">DRAFT CAPITAL · JJ VALUE</span>
+        <span class="section-label" style="color:var(--gold)">LIVE</span>
+      </div>
+      <div id="capital-list" style="flex:1;overflow-y:auto"></div>
+    </div>
+
+    <!-- NEWS TAB -->
+    <div class="war-panel" id="panel-news">
+      <div class="lb-header">
+        <span class="section-label">BREAKING NEWS FEED</span>
+      </div>
+      <div id="news-feed" style="flex:1;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOLLOW BANNER -->
+<div class="follow-banner" id="follow-banner">
+  <div class="fb-label">★ FOLLOWING</div>
+  <div class="fb-team" id="fb-team">—</div>
+  <div class="fb-info" id="fb-info">—</div>
+  <div class="fb-warning" id="fb-warning" style="display:none">2 PICKS AWAY</div>
+  <button class="fb-close" onclick="setFollowedTeam('')">✕</button>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal trade-modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">Build a <span>Trade</span></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="tm-body">
+      <div class="trade-side">
+        <div class="ts-label">TEAM GIVING</div>
+        <select class="ts-team-select" id="sel-a" onchange="renderSidePicks('a')"></select>
+        <div class="ts-picks-label">SELECT PICKS TO TRADE</div>
+        <div id="picks-a"></div>
+        <div class="ts-val-total" id="val-a">Total Value: 0</div>
+      </div>
+      <div class="trade-arrow-col">
+        <svg width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 2 L14 8 L8 14 M14 8 H2"/><path d="M8 10 L2 16 L8 22 M2 16 H14"/>
+        </svg>
+      </div>
+      <div class="trade-side">
+        <div class="ts-label">TEAM RECEIVING</div>
+        <select class="ts-team-select" id="sel-b" onchange="renderSidePicks('b')"></select>
+        <div class="ts-picks-label">SELECT PICKS TO TRADE</div>
+        <div id="picks-b"></div>
+        <div class="ts-val-total" id="val-b">Total Value: 0</div>
+      </div>
+    </div>
+    <div class="comp-row">
+      <span class="comp-label">FUTURE COMP</span>
+      <input class="comp-input" id="comp-input" placeholder="e.g. 2027 1st round pick, conditional 3rd…">
+    </div>
+    <div class="modal-foot">
+      <div class="trade-preview" id="trade-preview">Select picks to preview the trade value.</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-confirm" id="btn-confirm" onclick="executeTrade()">Execute Trade</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROSPECT MODAL -->
+<div class="modal-overlay" id="prospect-overlay" onclick="handleProspectOverlayClick(event)">
+  <div class="modal prospect-modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="pm-head-title">Prospect Profile</div>
+      <button class="modal-close" onclick="closeProspectModal()">✕</button>
+    </div>
+    <div class="pm-body" id="pm-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<div class="grade-card" id="grade-card"></div>
+
+<!-- BREAKING TRADE ALERT (real-time from live sync) -->
+<div class="trade-alert-overlay" id="trade-alert-overlay" onclick="handleTradeAlertOverlayClick(event)">
+  <div class="trade-alert-card" id="trade-alert-card" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  DATA LAYER
+// ══════════════════════════════════════════════════════════════════
+
+const TEAM_DATA = {
+  "Las Vegas Raiders":   { abbr:"LV",  needs:["QB","OG","IDL"],   gm:"John Spytek", notes:["Locked in on Mendoza at #1 — building around a franchise QB","Tom Brady (minority owner) wants aggressive talent acquisition","Signed Linderbaum + Kirk Cousins to ease Mendoza's transition","Nine remaining picks to fill OL, IDL, and secondary gaps"] },
+  "New York Jets":       { abbr:"NYJ", needs:["EDGE","WR","QB"],   gm:"Darren Mougey", notes:["Canceled pre-draft visit with Bailey — classic smoke or genuine lean to Reese","Denver-style philosophy: pair two elite EDGE rushers off the edge","Holds two Round 1 picks (#2 and #16) — flush with capital","Willing to gamble on Reese's ceiling over Bailey's safer floor"] },
+  "Arizona Cardinals":   { abbr:"ARI", needs:["WR","OT","EDGE"],   gm:"Monti Ossenfort", notes:["Top trade-back candidate — would move for a 2027 1st + premium","If staying put, Jordyn Tyson (WR) or Jeremiyah Love are the names","History of creative asset accumulation","Multiple teams have probed; the price is high and non-negotiable"] },
+  "Tennessee Titans":    { abbr:"TEN", needs:["OT","CB","EDGE"],   gm:"Ran Carthon", notes:["Full rebuild mode — likely taking BPA at OT or premier CB","QB situation is unresolved; long-term signal caller remains the mission","Not expected to trade; pressing needs demand standing pat","Interior OL and pass coverage are structural weaknesses"] },
+  "New York Giants":     { abbr:"NYG", needs:["RB","WR","EDGE","S"], gm:"New Mgmt · HC Harbaugh", notes:["Already traded for pick #10 from Bengals — extremely aggressive posture","Harbaugh is known to love power running games; Love fits perfectly","Expects offensive + defensive talent across both first-round picks","Will likely leave tonight with 2 of: Reese, Love, Downs, Styles, Tyson"] },
+  "Cleveland Browns":    { abbr:"CLE", needs:["OT","EDGE","WR"],   gm:"Andrew Berry", notes:["Analytics-driven GM — leans heavily on advanced metrics","OT is non-negotiable: protecting the new QB is a franchise priority","Holds two first-round picks (#6 and #24 via JAX) — leveraged position","Kadyn Proctor or Spencer Fano consistently projected to this range"] },
+  "Washington Commanders": { abbr:"WAS", needs:["CB","EDGE","OL"], gm:"Adam Peters", notes:["Defense-first approach under Peters — scheme demands elite CB","Pass rush upgrade is critical after a disappointing 2025 campaign","Not a likely trade partner; needs are too position-specific","Prefers near-term talent over future draft capital"] },
+  "New Orleans Saints":  { abbr:"NO",  needs:["EDGE","CB","DL"],   gm:"Mickey Loomis", notes:["Flagged as trade-up candidate in Jeremiah's final mock — serious","Loomis is historically aggressive when franchise-altering value presents","Pass rush and secondary are the twin pillars of any rebuild plan","If the right name falls, Loomis will move fast and pay the premium"] },
+  "Kansas City Chiefs":  { abbr:"KC",  needs:["EDGE","WR","DL"],   gm:"Mike Borgonzi", notes:["Would absolutely target Love if he falls — Cam Ward needs weapons","Also holds pick #29 via Rams trade — double-barreled approach","Borgonzi willing to pay market rate for elite offensive weapons","If Love is gone, premium EDGE to complement Mahomes's longevity"] },
+  "Miami Dolphins":      { abbr:"MIA", needs:["EDGE","CB","WR"],   gm:"Chris Grier", notes:["Pass rush has been a perennial weakness — must address tonight","Holds two picks: #11 own and #30 via Denver trade","Keldric Faulk (EDGE) repeatedly linked in insider reports","CB and WR depth remain critical regardless of EDGE decision"] },
+  "Dallas Cowboys":      { abbr:"DAL", needs:["WR","LB","CB"],     gm:"Jerry Jones", notes:["Receiving active trade calls on both picks #12 and #20","Jerry Jones is famously unpredictable — will push chips in center","George Pickens on franchise tag; WR depth behind him is razor-thin","Acquired Rashan Gary via trade — aggressive win-now mode"] },
+  "Los Angeles Rams":    { abbr:"LAR", needs:["WR","DB","EDGE"],   gm:"Les Snead", notes:["Creative asset accumulator — vintage Snead playbook","Stafford window is winding down; may grab QB insurance quietly","Could trade this pick for even more future capital if board clears","WR to complement the Stafford offense is the most appealing option"] },
+  "Baltimore Ravens":    { abbr:"BAL", needs:["OT","EDGE","S"],    gm:"Eric DeCosta", notes:["OT is the most pressing structural need entering 2026","DeCosta always stays close to the position of greatest need","Versatile offensive linemen who can play multiple spots are prioritized","EDGE depth is secondary but still on the board of considerations"] },
+  "Tampa Bay Buccaneers": { abbr:"TB", needs:["EDGE","DL","CB"],   gm:"Jason Licht", notes:["Projected trade-down candidate in multiple final mock drafts","Pass rush versatility is the single biggest roster gap","Mesidor fits Dennis Allen's scheme and is repeatedly linked","Would slide back 3–5 spots if a team offers an extra Day 2 pick"] },
+  "Detroit Lions":       { abbr:"DET", needs:["EDGE","CB","OL"],   gm:"Brad Holmes", notes:["Yahoo Sports AI mock called this pick the 'steal of the draft'","Holmes excels at BPA — trusts the board over positional targeting","Could land a top-10 talent who slipped past the first sixteen teams","Patient and methodical: he drafts with his eyes, not his ears"] },
+  "Minnesota Vikings":   { abbr:"MIN", needs:["C","OG","EDGE"],    gm:"Kwesi Adofo-Mensah", notes:["Center is the critical need — Ryan Kelly suffered multiple concussions","Analytics-forward approach; uses projected WAR models internally","Interior OL upgrade unlocks the full upside of the current QB situation","Not a trading type — will stand pat and trust the process"] },
+  "Carolina Panthers":   { abbr:"CAR", needs:["EDGE","DT","WR"],   gm:"Dan Morgan", notes:["Pass rush is the singular obsession — 30 sacks in 2025 (near league-low)","Scourton and Brown led team with 5.0 sacks each — not nearly enough","Will not stray from defensive trenches at this pick","EDGE or DT is the selection; WR is a complementary consideration only"] },
+  "Pittsburgh Steelers": { abbr:"PIT", needs:["OT","WR","QB"],     gm:"Omar Khan", notes:["Broderick Jones limited by neck injury — OT address is non-negotiable","Draft is in Pittsburgh; home crowd makes this moment electric","Fautanu slides to LT if a new RT is secured tonight","QB situation unresolved — rare but real chance of Day 1 QB swing"] },
+  "Los Angeles Chargers": { abbr:"LAC", needs:["OT","OG","DL"],    gm:"JoJo Diaz", notes:["Interior OL and OT are both legitimate and pressing targets","Offensive line protection for Herbert is a franchise-level mandate","Zone-run offense demands mobile, versatile blockers","Ioane (OG) or Fano (OT) are the ideal scheme fits if available"] },
+  "Philadelphia Eagles": { abbr:"PHI", needs:["OT","DL","CB"],     gm:"Howie Roseman", notes:["Annual ritual: Roseman will either trade up or trade down — no middle ground","OT target to maintain protection for Hurts and the run game dominance","If he moves up, he pays a significant premium — never buys cheap","Multiple teams have already probed Philly about potential movement"] },
+  "Chicago Bears":       { abbr:"CHI", needs:["OL","WR","DB"],     gm:"Ryan Poles", notes:["Multiple needs with no singular top priority entering tonight","OL depth is a quiet but structurally critical gap","WR weapons to complement the QB transition are attractive","Drafts for ceiling; comfortable gambling on high-upside prospects"] },
+  "Buffalo Bills":       { abbr:"BUF", needs:["EDGE","CB","OL"],   gm:"Brandon Beane", notes:["Defense-first if premium skill players have cleared the board","Beane's internal filter: 'Does this player make Josh Allen better?'","Could swing offense if a dynamic WR slips to the late 20s","Consistently among the best at BPA drafting in the AFC East"] },
+  "San Francisco 49ers": { abbr:"SF",  needs:["DL","EDGE","CB"],   gm:"John Lynch", notes:["Pass rush is the #1 need — dead last in NFL sacks and pressure rate","DL pipeline investment from 2025 continues with another disruptor","Trent Williams's new deal through 2027 slightly reduces OT urgency","Caleb Banks (DT) or a similar interior force is the projected pick"] },
+  "Houston Texans":      { abbr:"HOU", needs:["RB","OG","WR"],     gm:"Nick Caserio", notes:["RB is a genuine need — Joe Mixon missed the entire 2025 season","Could be an OG need if premium interior lineman is available","Caserio is methodical — not flashy, follows the consensus board","If Love somehow reaches #28 — highly unlikely but universe-altering"] },
+  "New England Patriots": { abbr:"NE", needs:["QB","OT","EDGE"],   gm:"Eliot Wolf", notes:["Rebuild mode — QB acquisition is the paramount long-term directive","If a signal caller slips to 31, the pick is obvious and automatic","Could take BPA at a premium position: OT or elite EDGE","Ty Simpson or Jaxson Dart are the legitimate Day 1 QB considerations"] },
+  "Seattle Seahawks":    { abbr:"SEA", needs:["OG","C","EDGE"],    gm:"John Schneider", notes:["Super Bowl champions — interior OL is the most urgent current need","Right guard has been inconsistent; Anthony Bradford hasn't locked the job","Center is a secondary but real upgrade target","Yahoo AI mock showed the Seahawks landing a surprising steal at #32"] },
+  "Cincinnati Bengals":  { abbr:"CIN", needs:["DL","CB","LB"],     gm:"Duke Tobin", notes:["No 1st-round pick (traded for Dexter Lawrence) — quieter Day 1","Day 2 focus on defensive rebuild","DL and secondary are the structural rebuild pillars"] },
+  "Atlanta Falcons":     { abbr:"ATL", needs:["EDGE","S","WR"],    gm:"Terry Fontenot", notes:["No 1st-round pick — dealt to Rams in earlier trade","Day 2 will focus on pass rush depth","Falcons need help across secondary and defensive front"] },
+  "Green Bay Packers":   { abbr:"GB",  needs:["CB","WR","DL"],     gm:"Brian Gutekunst", notes:["No 1st-round pick — Day 2 rebuild mode","Historically drafts for long-term positional value","Secondary and receiver depth are structural priorities"] },
+  "Indianapolis Colts":  { abbr:"IND", needs:["QB","CB","WR"],     gm:"Chris Ballard", notes:["No 1st-round pick — traded away for Sauce Gardner","Day 2 QB developmental swing possible","Needs help in secondary and QB room long-term"] },
+  "Denver Broncos":      { abbr:"DEN", needs:["OL","CB","LB"],     gm:"George Paton", notes:["No 1st-round pick — dealt for Jaylen Waddle","Day 2 focus on trenches and coverage","Aggressive team-building window is narrowing"] },
+  "Jacksonville Jaguars": { abbr:"JAX", needs:["EDGE","CB","OL"],  gm:"Trent Baalke", notes:["No 1st-round pick — traded to Browns in prior deal","Day 2 heavy draft with three 3rd-round picks","Defense rebuild is the theme of 2026"] },
+};
+
+// Jimmy Johnson trade value chart
+function pickValue(n) {
+  const chart = [
+    3000,2600,2200,1800,1700,1600,1500,1400,1350,1300,
+    1250,1200,1150,1100,1050,1000, 950, 900, 875, 850,
+     800, 780, 760, 740, 720, 700, 680, 660, 640, 620,
+     600, 590, 580, 560, 550, 540, 530, 520, 515, 510,
+     500, 495, 490, 485, 480, 475, 470, 465, 460, 455,
+     450, 445, 440, 435, 430, 425, 420, 416, 412, 408,
+     404, 400, 396, 392, 265, 260, 255, 250, 245, 240,
+     235, 230, 225, 220, 215, 210, 207, 204, 201, 198,
+     195, 192, 189, 186, 183, 180, 177, 174, 171, 168,
+     165, 162, 159, 156, 153, 150, 140, 136, 132, 128, 124, 120
+  ];
+  return chart[n-1] || 10;
+}
+
+// Build picks — 102 total (R1=32, R2=32, R3=38 w/ comps simplified)
+function buildPicks() {
+  // Round 1
+  const r1 = [
+    ["Las Vegas Raiders",null],["New York Jets",null],["Arizona Cardinals",null],
+    ["Tennessee Titans",null],["New York Giants",null],["Cleveland Browns",null],
+    ["Washington Commanders",null],["New Orleans Saints",null],["Kansas City Chiefs",null],
+    ["New York Giants","CIN"],["Miami Dolphins",null],["Dallas Cowboys",null],
+    ["Los Angeles Rams","ATL"],["Baltimore Ravens",null],["Tampa Bay Buccaneers",null],
+    ["New York Jets","IND"],["Detroit Lions",null],["Minnesota Vikings",null],
+    ["Carolina Panthers",null],["Dallas Cowboys","GB"],["Pittsburgh Steelers",null],
+    ["Los Angeles Chargers",null],["Philadelphia Eagles",null],["Cleveland Browns","JAX"],
+    ["Chicago Bears",null],["Buffalo Bills",null],["San Francisco 49ers",null],
+    ["Houston Texans",null],["Kansas City Chiefs","LAR"],["Miami Dolphins","DEN"],
+    ["New England Patriots",null],["Seattle Seahawks",null]
+  ];
+  // Round 2
+  const r2 = [
+    ["New York Jets",null],["Arizona Cardinals",null],["Tennessee Titans",null],
+    ["Las Vegas Raiders",null],["New York Giants",null],["Houston Texans","WAS"],
+    ["Cleveland Browns",null],["Kansas City Chiefs",null],["Cincinnati Bengals",null],
+    ["New Orleans Saints",null],["Miami Dolphins",null],["New York Jets","DAL"],
+    ["Baltimore Ravens",null],["Tampa Bay Buccaneers",null],["Indianapolis Colts",null],
+    ["Atlanta Falcons",null],["Minnesota Vikings",null],["Detroit Lions",null],
+    ["Carolina Panthers",null],["Green Bay Packers",null],["Pittsburgh Steelers",null],
+    ["Philadelphia Eagles",null],["Los Angeles Chargers",null],["Jacksonville Jaguars",null],
+    ["Chicago Bears",null],["San Francisco 49ers",null],["Houston Texans",null],
+    ["Chicago Bears","BUF"],["Los Angeles Rams",null],["Denver Broncos",null],
+    ["New England Patriots",null],["Seattle Seahawks",null]
+  ];
+  // Round 3 (38 picks incl. comps, simplified)
+  const r3 = [
+    ["Arizona Cardinals",null],["Tennessee Titans",null],["Las Vegas Raiders",null],
+    ["Philadelphia Eagles","NYJ"],["Houston Texans","NYG"],["Cleveland Browns",null],
+    ["Washington Commanders",null],["Cincinnati Bengals",null],["New Orleans Saints",null],
+    ["Miami Dolphins",null],["Dallas Cowboys",null],["Kansas City Chiefs",null],
+    ["Indianapolis Colts",null],["Atlanta Falcons",null],["Baltimore Ravens",null],
+    ["Jacksonville Jaguars","DET"],["Minnesota Vikings",null],["Carolina Panthers",null],
+    ["Green Bay Packers",null],["Pittsburgh Steelers",null],["Los Angeles Chargers",null],
+    ["Miami Dolphins","PHI"],["Jacksonville Jaguars",null],["Buffalo Bills",null],
+    ["San Francisco 49ers",null],["Chicago Bears",null],["Houston Texans",null],
+    ["Los Angeles Rams",null],["Denver Broncos",null],["New England Patriots",null],
+    ["Seattle Seahawks",null],
+    // comp picks
+    ["Tampa Bay Buccaneers",null],["New York Giants",null],["Kansas City Chiefs",null],
+    ["Los Angeles Rams",null],["Baltimore Ravens",null],["Denver Broncos",null],
+    ["Philadelphia Eagles",null]
+  ];
+
+  let allPicks = [];
+  let pn = 1;
+  r1.forEach(([t,v])=>{ allPicks.push({pick:pn++, round:1, originalTeam:t, currentTeam:t, via:v, result:null}); });
+  r2.forEach(([t,v])=>{ allPicks.push({pick:pn++, round:2, originalTeam:t, currentTeam:t, via:v, result:null}); });
+  r3.forEach(([t,v])=>{ allPicks.push({pick:pn++, round:3, originalTeam:t, currentTeam:t, via:v, result:null}); });
+  return allPicks;
+}
+
+let PICKS = buildPicks();
+
+// Prospects — 2026 NFL Draft class, top 100
+// Source: Daniel Jeremiah's final Top 150 (NFL Media, released April 21, 2026)
+// Cross-referenced with ESPN (Kiper), PFF, CBS, The Athletic
+const PROSPECTS = [
+  // ═══ Tier 1: Top 10 (full profiles) ═══
+  {rank:1,  name:"Fernando Mendoza",       pos:"QB",   school:"Indiana",          grade:9.8, note:"Heisman winner, national champion. Top-class IQ and ball placement. Unanimous #1 overall.",
+   height:"6'5\"", weight:"225", forty:"4.78", bench:"—", vert:"32.0\"", stats:{td:"41", yards:"3,535", comp:"71.2%"},
+   strengths:["Elite pre-snap recognition and processing","Exceptional ball placement and touch","Poise in pocket under pressure"],
+   weaknesses:["Average arm strength","Not a true dual-threat mobility"], comp:"Joe Burrow"},
+  {rank:2,  name:"Jeremiyah Love",         pos:"RB",   school:"Notre Dame",       grade:9.5, note:"Reggie Bush comp. 1,372 rush yds, 18 TDs. 4.36 at Combine at 212 lbs.",
+   height:"6'0\"", weight:"212", forty:"4.36", bench:"19", vert:"41.0\"", stats:{yards:"1,372", td:"18", ypc:"6.9"},
+   strengths:["Rare vision and burst","60 forced missed tackles in 2025","Legit pass-catching upside"],
+   weaknesses:["Pass-pro instincts inconsistent","RB positional value concerns"], comp:"Reggie Bush"},
+  {rank:3,  name:"Sonny Styles",           pos:"LB",   school:"Ohio State",       grade:9.3, note:"Freak athlete — WR-speed, TE-physicality. Modern green-dot candidate.",
+   height:"6'4\"", weight:"230", forty:"4.45", bench:"18", vert:"38.0\"", stats:{tkl:"78", sacks:"5", ff:"2"},
+   strengths:["Elite sideline-to-sideline speed","Versatile: LB, EDGE, big nickel","Natural ball-finder"],
+   weaknesses:["Tweener size concerns","Coverage technique still being refined"], comp:"Isaiah Simmons"},
+  {rank:4,  name:"David Bailey",           pos:"EDGE", school:"Texas Tech",       grade:9.1, note:"Refined pass-rush plan. High-floor scheme-agnostic fit. Jets projected target.",
+   height:"6'3\"", weight:"262", forty:"4.53", bench:"24", vert:"36.0\"", stats:{sacks:"14.5", tfl:"17", ff:"2"},
+   strengths:["Refined pass-rush plan","Elite hand fighter","Scheme-agnostic fit"],
+   weaknesses:["Ceiling more limited than peers","Average athletic testing"], comp:"Josh Allen (LB)"},
+  {rank:5,  name:"Arvell Reese",           pos:"EDGE", school:"Ohio State",       grade:9.0, note:"Elite hybrid athlete. Exceptional strength. Buckeye blockade headliner.",
+   height:"6'4\"", weight:"258", forty:"4.47", bench:"22", vert:"38.5\"", stats:{sacks:"12.5", tfl:"17", ff:"3"},
+   strengths:["Elite athleticism and first-step burst","Exceptional strength at point of attack","Versatile hybrid (EDGE/LB) fit"],
+   weaknesses:["Still developing in coverage","Pass-rush plan needs refinement"], comp:"Micah Parsons"},
+  {rank:6,  name:"Carnell Tate",           pos:"WR",   school:"Ohio State",       grade:8.9, note:"Precise routes, great hands. Expected first WR off the board in many boards.",
+   height:"6'2\"", weight:"205", forty:"4.44", bench:"12", vert:"36.5\"", stats:{rec:"68", yards:"1,150", td:"10"},
+   strengths:["Precise route runner","Excellent body control","Willing blocker"],
+   weaknesses:["Not an elite separator","Average YAC ability"], comp:"Amari Cooper"},
+  {rank:7,  name:"Rueben Bain Jr.",        pos:"EDGE", school:"Miami",            grade:8.8, note:"Power end, 6-3/275. Dominant bull rush. Arm-length + off-field questions.",
+   height:"6'3\"", weight:"275", forty:"4.65", bench:"27", vert:"33.5\"", stats:{sacks:"10", tfl:"16", ff:"4"},
+   strengths:["Dominant rip move","Elite play strength","Every-down three-phase defender"],
+   weaknesses:["Arm length below threshold","Off-field concerns surfaced pre-draft"], comp:"Calais Campbell"},
+  {rank:8,  name:"Caleb Downs",            pos:"S",    school:"Ohio State",       grade:8.7, note:"Generational safety. 257 career tackles. Earl Thomas comp.",
+   height:"6'0\"", weight:"206", forty:"4.42", bench:"16", vert:"37.0\"", stats:{tkl:"92", int:"3", pbu:"7"},
+   strengths:["Rare instincts and processing","Elite tackler in space","Versatile — every DB spot"],
+   weaknesses:["Frame is below ideal","Position value suppresses draft range"], comp:"Earl Thomas III"},
+  {rank:9,  name:"Mansoor Delane",         pos:"CB",   school:"LSU",              grade:8.6, note:"Top-3 CB in class. Press-man with ball skills.",
+   height:"6'0\"", weight:"190", forty:"4.42", bench:"14", vert:"37.5\"", stats:{int:"5", pbu:"13", tkl:"48"},
+   strengths:["Press-man technique","Strong ball skills","Competitive nature"],
+   weaknesses:["Recovery speed average","Frame on the slim side"], comp:"Jaycee Horn"},
+  {rank:10, name:"Francis Mauigoa",        pos:"OT",   school:"Miami",            grade:8.5, note:"Massive right tackle. Dominant run blocker.",
+   height:"6'6\"", weight:"335", forty:"5.25", bench:"26", vert:"27.5\"", stats:{starts:"37", sacks_allowed:"3"},
+   strengths:["Firm anchor with elite leg drive","Upper-body torque","Strong hand latch"],
+   weaknesses:["Limited in space at the 2nd level","Average foot quicks"], comp:"Taylor Lewan"},
+
+  // ═══ Tier 2: 11-25 (full profiles) ═══
+  {rank:11, name:"Olaivavega Ioane",       pos:"OG",   school:"Penn State",       grade:8.4, note:"Top interior OL. Broke out 2025 with 87.0 pass-block grade (12th nationally).",
+   height:"6'4\"", weight:"322", forty:"5.15", bench:"26", vert:"28.5\"", stats:{starts:"26"},
+   strengths:["Elite pass protection grade","Heavy hands at point of attack","Zone-run specialist"],
+   weaknesses:["Length is average","Can be bull-rushed by elite power"], comp:"Quenton Nelson (movement)"},
+  {rank:12, name:"Makai Lemon",            pos:"WR",   school:"USC",              grade:8.3, note:"Slot specialist. Elite body control and football IQ. Top-50 lock.",
+   height:"5'11\"", weight:"185", forty:"4.38", bench:"10", vert:"40.0\"", stats:{rec:"82", yards:"1,100", td:"9"},
+   strengths:["Dynamic YAC ability","Elite start-stop quickness","Football IQ and body control"],
+   weaknesses:["Lacks ideal size","Limited red-zone role"], comp:"Jayden Reed"},
+  {rank:13, name:"Spencer Fano",           pos:"OT",   school:"Utah",             grade:8.2, note:"Natural coordination. Scheme-versatile. Elite technique.",
+   height:"6'5\"", weight:"315", forty:"5.00", bench:"24", vert:"32.5\"", stats:{starts:"39", sacks_allowed:"2"},
+   strengths:["Elite mover at his size","Pass-pro technique is advanced","Scheme versatile"],
+   weaknesses:["Play strength can be tested","Needs to win at POA more consistently"], comp:"Jordan Mailata"},
+  {rank:14, name:"Kenyon Sadiq",           pos:"TE",   school:"Oregon",           grade:8.1, note:"Modern TE. 99 athleticism score. Mackey Award finalist. First-round grade.",
+   height:"6'5\"", weight:"248", forty:"4.55", bench:"19", vert:"38.0\"", stats:{rec:"52", yards:"640", td:"6"},
+   strengths:["Elite athleticism (99 score)","Versatile — blocks and receives","High-point ability"],
+   weaknesses:["Limited college production","Inline blocking needs polish"], comp:"Dalton Kincaid"},
+  {rank:15, name:"Emmanuel McNeil-Warren", pos:"S",    school:"Toledo",           grade:8.0, note:"MAC standout. Rangy free safety with ball skills.",
+   height:"6'1\"", weight:"205", forty:"4.48", bench:"15", vert:"36.5\"", stats:{int:"6", tkl:"72", pbu:"8"},
+   strengths:["True free-safety range","Elite ball production","Sure tackler"],
+   weaknesses:["Level-of-competition questions","Needs to add weight"], comp:"Jessie Bates III"},
+  {rank:16, name:"Dillon Thieneman",       pos:"S",    school:"Oregon",           grade:7.9, note:"Ballhawk safety with elite instincts. 2024 transfer from Purdue broke out at Oregon.",
+   height:"6'0\"", weight:"205", forty:"4.50", bench:"16", vert:"37.0\"", stats:{int:"5", tkl:"85", pbu:"6"},
+   strengths:["Elite processing and instincts","Consistent tackler","Strong run support"],
+   weaknesses:["Average top-end speed","Sometimes over-pursues"], comp:"Kyle Hamilton (lite)"},
+  {rank:17, name:"Omar Cooper Jr.",        pos:"WR",   school:"Indiana",          grade:7.8, note:"Mendoza's favorite target. Polished big-bodied X.",
+   height:"6'2\"", weight:"210", forty:"4.45", bench:"13", vert:"36.0\"", stats:{rec:"68", yards:"1,080", td:"10"},
+   strengths:["Strong hands at catch point","Physical after the catch","Red-zone mismatch"],
+   weaknesses:["Not an elite separator","Limited route tree in college"], comp:"Christian Watson"},
+  {rank:18, name:"Jordyn Tyson",           pos:"WR",   school:"Arizona State",    grade:7.8, note:"Most talented WR in class per team sources. Hamstring cost him late.",
+   height:"6'1\"", weight:"195", forty:"4.40", bench:"14", vert:"39.5\"", stats:{rec:"92", yards:"1,312", td:"11"},
+   strengths:["Uncoverable in red zone","Elite separation at every level","Wins 50/50 balls consistently"],
+   weaknesses:["Hamstring injury cost him time","Needs to add play strength"], comp:"Amon-Ra St. Brown"},
+  {rank:19, name:"Jermod McCoy",           pos:"CB",   school:"Tennessee",        grade:7.7, note:"Island corner. Injury recovery is the primary draft-range risk.",
+   height:"6'0\"", weight:"195", forty:"4.38", bench:"13", vert:"38.5\"", stats:{tkl:"45", int:"4", pbu:"12"},
+   strengths:["True press-man specialist","Elite click-and-close","High ball-skills ceiling"],
+   weaknesses:["Injury recovery concerns","Zone instincts are a question mark"], comp:"Stephon Gilmore"},
+  {rank:20, name:"Blake Miller",           pos:"OT",   school:"Clemson",          grade:7.6, note:"Experienced ACC starter. Solid high-floor tackle.",
+   height:"6'6\"", weight:"310", forty:"5.15", bench:"22", vert:"29.0\"", stats:{starts:"41", sacks_allowed:"4"},
+   strengths:["Four-year starter with pedigree","Reliable pass set","Scheme versatile"],
+   weaknesses:["Average upside","Can struggle with elite speed"], comp:"Rob Havenstein"},
+  {rank:21, name:"Colton Hood",            pos:"CB",   school:"Tennessee",        grade:7.5, note:"Long outside CB with press skills.",
+   height:"6'1\"", weight:"195", forty:"4.42", bench:"13", vert:"37.0\"", stats:{int:"3", pbu:"11", tkl:"42"},
+   strengths:["Length and press ability","Smooth change of direction","Improved ball skills"],
+   weaknesses:["Physicality still coming along","Can get lost in zone"], comp:"Trent McDuffie (height bump)"},
+  {rank:22, name:"Monroe Freeling",        pos:"OT",   school:"Georgia",          grade:7.4, note:"Ideal frame, inside-zone specialist. Developing strength.",
+   height:"6'7\"", weight:"308", forty:"5.20", bench:"20", vert:"28.0\"", stats:{starts:"27", sacks_allowed:"5"},
+   strengths:["Ideal length and frame","Smooth mover for his size","High ceiling"],
+   weaknesses:["Needs to add strength","Inexperienced as junior"], comp:"Dion Dawkins (developmental)"},
+  {rank:23, name:"Denzel Boston",          pos:"WR",   school:"Washington",       grade:7.3, note:"Big-bodied outside WR. Red-zone threat.",
+   height:"6'4\"", weight:"215", forty:"4.52", bench:"14", vert:"36.5\"", stats:{rec:"75", yards:"1,050", td:"12"},
+   strengths:["Red-zone mismatch","Strong contested-catch ability","Physical after catch"],
+   weaknesses:["Not a separation burner","Routes can be rounded"], comp:"Michael Pittman Jr."},
+  {rank:24, name:"Kadyn Proctor",          pos:"OT",   school:"Alabama",          grade:7.2, note:"Massive blindside tackle. Firm pass protection, mauls in the run game.",
+   height:"6'7\"", weight:"360", forty:"5.35", bench:"23", vert:"27.0\"", stats:{starts:"38", sacks_allowed:"3"},
+   strengths:["Massive frame with real power","Firm anchor in pass protection","Mauls defenders in run game"],
+   weaknesses:["Weight management over career","Quicker EDGE rushers can beat him"], comp:"Jonah Williams w/ more mass"},
+  {rank:25, name:"KC Concepcion",          pos:"WR",   school:"Texas A&M",        grade:7.1, note:"Dynamic pass-catcher with elite return ability.",
+   height:"5'10\"", weight:"190", forty:"4.40", bench:"11", vert:"38.0\"", stats:{rec:"70", yards:"920", td:"8"},
+   strengths:["Dynamic after the catch","Elite return value","Quick separation"],
+   weaknesses:["Small frame","Limited red-zone role"], comp:"Rondale Moore (healthy)"},
+
+  // ═══ Day 2/Early Day 3 (26-60 — simple profiles) ═══
+  {rank:26, name:"Akheem Mesidor",         pos:"EDGE", school:"Miami",            grade:7.0, note:"Inside/outside versatility. Elite motor.", strengths:[], weaknesses:[], comp:""},
+  {rank:27, name:"T.J. Parker",            pos:"EDGE", school:"Clemson",          grade:6.9, note:"High floor pass rusher. Refined technique.", strengths:[], weaknesses:[], comp:""},
+  {rank:28, name:"Cashius Howell",         pos:"EDGE", school:"Texas A&M",        grade:6.8, note:"Speed rusher. Production-based prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:29, name:"Keldric Faulk",          pos:"EDGE", school:"Auburn",           grade:6.8, note:"Length + power combo. Scheme versatile.", strengths:[], weaknesses:[], comp:""},
+  {rank:30, name:"Caleb Lomu",             pos:"OT",   school:"Utah",             grade:6.7, note:"Pairs with Fano. Strong athletic tackle.", strengths:[], weaknesses:[], comp:""},
+  {rank:31, name:"Max Iheanachor",         pos:"OT",   school:"Arizona State",    grade:6.6, note:"Long developmental tackle prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:32, name:"CJ Allen",               pos:"LB",   school:"Georgia",          grade:6.5, note:"Athletic LB with coverage versatility.", strengths:[], weaknesses:[], comp:""},
+  {rank:33, name:"Kayden McDonald",        pos:"DT",   school:"Ohio State",       grade:6.4, note:"Nose tackle with run-stuffing ability.", strengths:[], weaknesses:[], comp:""},
+  {rank:34, name:"Jadarian Price",         pos:"RB",   school:"Notre Dame",       grade:6.3, note:"Jeremiyah Love's backfield complement. Explosive.", strengths:[], weaknesses:[], comp:""},
+  {rank:35, name:"Chris Johnson",          pos:"CB",   school:"San Diego State",  grade:6.2, note:"Versatile DB, projects to multiple spots. Patriots linked.", strengths:[], weaknesses:[], comp:""},
+  {rank:36, name:"Ty Simpson",             pos:"QB",   school:"Alabama",          grade:6.2, note:"Second QB in class. Elite arm talent. Developmental.", strengths:[], weaknesses:[], comp:""},
+  {rank:37, name:"Anthony Hill Jr.",       pos:"LB",   school:"Texas",            grade:6.1, note:"Three-down LB. 31.5 career TFLs, 17 sacks. Declared.", strengths:[], weaknesses:[], comp:""},
+  {rank:38, name:"Avieon Terrell",         pos:"CB",   school:"Clemson",          grade:6.0, note:"A.J. Terrell's brother. Smooth technician.", strengths:[], weaknesses:[], comp:""},
+  {rank:39, name:"Peter Woods",            pos:"DT",   school:"Clemson",          grade:5.9, note:"3-tech with gap penetration. 2025 production dipped.", strengths:[], weaknesses:[], comp:""},
+  {rank:40, name:"Malachi Lawrence",       pos:"EDGE", school:"UCF",              grade:5.8, note:"Under-the-radar G5 pass rusher.", strengths:[], weaknesses:[], comp:""},
+  {rank:41, name:"Lee Hunter",             pos:"DT",   school:"Texas Tech",       grade:5.7, note:"Top-5 DT in class. Interior presence.", strengths:[], weaknesses:[], comp:""},
+  {rank:42, name:"Jacob Rodriguez",        pos:"LB",   school:"Texas Tech",       grade:5.6, note:"Productive Big 12 linebacker.", strengths:[], weaknesses:[], comp:""},
+  {rank:43, name:"Brandon Cisse",          pos:"CB",   school:"South Carolina",   grade:5.5, note:"Press CB with length.", strengths:[], weaknesses:[], comp:""},
+  {rank:44, name:"R Mason Thomas",         pos:"EDGE", school:"Oklahoma",         grade:5.5, note:"Twitched-up Big 12 edge rusher.", strengths:[], weaknesses:[], comp:""},
+  {rank:45, name:"Zion Young",             pos:"EDGE", school:"Missouri",         grade:5.4, note:"Productive SEC edge rusher.", strengths:[], weaknesses:[], comp:""},
+  {rank:46, name:"Christen Miller",        pos:"DT",   school:"Georgia",          grade:5.3, note:"Another SEC interior DL option.", strengths:[], weaknesses:[], comp:""},
+  {rank:47, name:"Keylan Rutledge",        pos:"OG",   school:"Georgia Tech",     grade:5.2, note:"ACC interior OL prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:48, name:"Treydan Stukes",         pos:"S",    school:"Arizona State",    grade:5.1, note:"Versatile Pac-12 safety.", strengths:[], weaknesses:[], comp:""},
+  {rank:49, name:"Germie Bernard",         pos:"WR",   school:"Alabama",          grade:5.0, note:"SEC possession receiver.", strengths:[], weaknesses:[], comp:""},
+  {rank:50, name:"D'Angelo Ponds",         pos:"CB",   school:"Indiana",          grade:4.9, note:"Led all CBs w/ 43.5\" vert at Combine. Aaron Glenn comp (per DJ).", strengths:[], weaknesses:[], comp:""},
+  {rank:51, name:"Caleb Banks",            pos:"DT",   school:"Florida",          grade:4.8, note:"49ers projected target. Interior DL force.", strengths:[], weaknesses:[], comp:""},
+  {rank:52, name:"Chase Bisontis",         pos:"OG",   school:"Texas A&M",        grade:4.7, note:"Versatile interior OL. Day 2 value.", strengths:[], weaknesses:[], comp:""},
+  {rank:53, name:"Keionte Scott",          pos:"CB",   school:"Miami",            grade:4.6, note:"Experienced ACC corner.", strengths:[], weaknesses:[], comp:""},
+  {rank:54, name:"Jake Golday",            pos:"LB",   school:"Cincinnati",       grade:4.5, note:"Rangy Big 12 linebacker.", strengths:[], weaknesses:[], comp:""},
+  {rank:55, name:"Kyle Louis",             pos:"LB",   school:"Pittsburgh",       grade:4.4, note:"ACC LB with production.", strengths:[], weaknesses:[], comp:""},
+  {rank:56, name:"Emmanuel Pregnon",       pos:"OG",   school:"Oregon",           grade:4.3, note:"Top-3 guard in class.", strengths:[], weaknesses:[], comp:""},
+  {rank:57, name:"Antonio Williams",       pos:"WR",   school:"Clemson",          grade:4.2, note:"ACC receiver with experience.", strengths:[], weaknesses:[], comp:""},
+  {rank:58, name:"Bud Clark",              pos:"S",    school:"TCU",              grade:4.1, note:"Ballhawk safety from TCU.", strengths:[], weaknesses:[], comp:""},
+  {rank:59, name:"Caleb Tiernan",          pos:"OT",   school:"Northwestern",     grade:4.0, note:"Big Ten developmental tackle.", strengths:[], weaknesses:[], comp:""},
+  {rank:60, name:"Malachi Fields",         pos:"WR",   school:"Notre Dame",       grade:3.9, note:"Tall outside WR with contested-catch upside.", strengths:[], weaknesses:[], comp:""},
+
+  // ═══ Day 3 (61-100 — minimal) ═══
+  {rank:61, name:"Gabe Jacas",             pos:"EDGE", school:"Illinois",         grade:3.8, note:"Big Ten speed rusher.", strengths:[], weaknesses:[], comp:""},
+  {rank:62, name:"De'Zhaun Stribling",     pos:"WR",   school:"Mississippi",      grade:3.7, note:"SEC slot receiver.", strengths:[], weaknesses:[], comp:""},
+  {rank:63, name:"Gennings Dunker",        pos:"OG",   school:"Iowa",             grade:3.6, note:"Mauler Iowa guard.", strengths:[], weaknesses:[], comp:""},
+  {rank:64, name:"A.J. Haulcy",            pos:"S",    school:"LSU",              grade:3.5, note:"SEC strong safety.", strengths:[], weaknesses:[], comp:""},
+  {rank:65, name:"Derrick Moore",          pos:"EDGE", school:"Michigan",         grade:3.4, note:"Rotational Michigan edge.", strengths:[], weaknesses:[], comp:""},
+  {rank:66, name:"Eli Stowers",            pos:"TE",   school:"Vanderbilt",       grade:3.4, note:"Receiving TE with upside.", strengths:[], weaknesses:[], comp:""},
+  {rank:67, name:"Keyron Crawford",        pos:"EDGE", school:"Auburn",           grade:3.3, note:"Long SEC edge defender.", strengths:[], weaknesses:[], comp:""},
+  {rank:68, name:"Chris Bell",             pos:"WR",   school:"Louisville",       grade:3.2, note:"ACC outside WR.", strengths:[], weaknesses:[], comp:""},
+  {rank:69, name:"Daylen Everette",        pos:"CB",   school:"Georgia",          grade:3.2, note:"SEC CB with experience.", strengths:[], weaknesses:[], comp:""},
+  {rank:70, name:"Deion Burks",            pos:"WR",   school:"Oklahoma",         grade:3.1, note:"Slot receiver with quickness.", strengths:[], weaknesses:[], comp:""},
+  {rank:71, name:"Oscar Delp",             pos:"TE",   school:"Georgia",          grade:3.0, note:"Big Ten Y tight end.", strengths:[], weaknesses:[], comp:""},
+  {rank:72, name:"Sam Hecht",              pos:"C",    school:"Kansas State",     grade:2.9, note:"Big 12 center prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:73, name:"Tacario Davis",          pos:"CB",   school:"Washington",       grade:2.9, note:"Pac-12 press corner.", strengths:[], weaknesses:[], comp:""},
+  {rank:74, name:"Carson Beck",            pos:"QB",   school:"Miami",            grade:2.8, note:"Transfer QB after mixed career.", strengths:[], weaknesses:[], comp:""},
+  {rank:75, name:"Logan Jones",            pos:"C",    school:"Iowa",             grade:2.8, note:"Experienced Iowa center.", strengths:[], weaknesses:[], comp:""},
+  {rank:76, name:"Jalon Kilgore",          pos:"CB",   school:"South Carolina",   grade:2.7, note:"SEC outside corner.", strengths:[], weaknesses:[], comp:""},
+  {rank:77, name:"Jaishawn Barham",        pos:"EDGE", school:"Michigan",         grade:2.7, note:"Michigan edge rusher.", strengths:[], weaknesses:[], comp:""},
+  {rank:78, name:"Joshua Josephs",         pos:"EDGE", school:"Tennessee",        grade:2.6, note:"SEC rotational edge.", strengths:[], weaknesses:[], comp:""},
+  {rank:79, name:"Mike Washington Jr.",    pos:"RB",   school:"Arkansas",         grade:2.6, note:"SEC power back.", strengths:[], weaknesses:[], comp:""},
+  {rank:80, name:"Elijah Sarratt",         pos:"WR",   school:"Indiana",          grade:2.5, note:"Big Ten contested-catch WR.", strengths:[], weaknesses:[], comp:""},
+  {rank:81, name:"Max Klare",              pos:"TE",   school:"Ohio State",       grade:2.5, note:"Receiving TE. Late-round value.", strengths:[], weaknesses:[], comp:""},
+  {rank:82, name:"Chris McClellan",        pos:"DT",   school:"Missouri",         grade:2.4, note:"SEC interior DL.", strengths:[], weaknesses:[], comp:""},
+  {rank:83, name:"Sam Roush",              pos:"TE",   school:"Stanford",         grade:2.4, note:"Blocking Y tight end.", strengths:[], weaknesses:[], comp:""},
+  {rank:84, name:"Marlin Klein",           pos:"TE",   school:"Michigan",         grade:2.3, note:"Big Ten TE.", strengths:[], weaknesses:[], comp:""},
+  {rank:85, name:"Ted Hurst",              pos:"WR",   school:"Georgia State",    grade:2.3, note:"Group of 5 receiver.", strengths:[], weaknesses:[], comp:""},
+  {rank:86, name:"Julian Neal",            pos:"CB",   school:"Arkansas",         grade:2.2, note:"SEC corner prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:87, name:"Tyler Onyedim",          pos:"DT",   school:"Texas A&M",        grade:2.2, note:"Rotational SEC DT.", strengths:[], weaknesses:[], comp:""},
+  {rank:88, name:"Genesis Smith",          pos:"S",    school:"Arizona",          grade:2.1, note:"Big 12 safety.", strengths:[], weaknesses:[], comp:""},
+  {rank:89, name:"Kaleb Proctor",          pos:"DT",   school:"Southern Louisiana",grade:2.1,note:"FCS DL with traits.", strengths:[], weaknesses:[], comp:""},
+  {rank:90, name:"Chris Brazzell II",      pos:"WR",   school:"Tennessee",        grade:2.0, note:"SEC deep threat.", strengths:[], weaknesses:[], comp:""},
+  {rank:91, name:"Zachariah Branch",       pos:"WR",   school:"Georgia",          grade:2.0, note:"Dynamic slot and return man.", strengths:[], weaknesses:[], comp:""},
+  {rank:92, name:"Markel Bell",            pos:"OT",   school:"Miami",            grade:1.9, note:"Developmental ACC tackle.", strengths:[], weaknesses:[], comp:""},
+  {rank:93, name:"Travis Burke",           pos:"OT",   school:"Memphis",          grade:1.9, note:"Group of 5 OT prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:94, name:"Drew Allar",             pos:"QB",   school:"Penn State",       grade:1.8, note:"Developmental QB with size and arm.", strengths:[], weaknesses:[], comp:""},
+  {rank:95, name:"Jalen Farmer",           pos:"OG",   school:"Kentucky",         grade:1.8, note:"SEC guard.", strengths:[], weaknesses:[], comp:""},
+  {rank:96, name:"Austin Barber",          pos:"OT",   school:"Florida",          grade:1.7, note:"SEC developmental tackle.", strengths:[], weaknesses:[], comp:""},
+  {rank:97, name:"Brenen Thompson",        pos:"WR",   school:"Mississippi State",grade:1.7, note:"SEC speed receiver.", strengths:[], weaknesses:[], comp:""},
+  {rank:98, name:"Keith Abney II",         pos:"CB",   school:"Arizona State",    grade:1.6, note:"Big 12 corner prospect.", strengths:[], weaknesses:[], comp:""},
+  {rank:99, name:"Bryce Lance",            pos:"WR",   school:"North Dakota State",grade:1.6,note:"FCS standout. Brother of Trey Lance.", strengths:[], weaknesses:[], comp:""},
+  {rank:100,name:"Devin Moore",            pos:"CB",   school:"Florida",          grade:1.5, note:"SEC corner. Day 3 target.", strengths:[], weaknesses:[], comp:""},
+];
+
+// Mock consensus (ESPN, NFL.com, CBS, PFF) — per pick position 1-15
+const CONSENSUS = {
+  1: [{src:"ESPN",pick:"Fernando Mendoza",pos:"QB",sch:"Indiana"},{src:"NFL.com",pick:"Fernando Mendoza",pos:"QB",sch:"Indiana"},{src:"CBS",pick:"Fernando Mendoza",pos:"QB",sch:"Indiana"},{src:"PFF",pick:"Fernando Mendoza",pos:"QB",sch:"Indiana"}],
+  2: [{src:"ESPN",pick:"David Bailey",pos:"EDGE",sch:"Texas Tech"},{src:"NFL.com",pick:"Arvell Reese",pos:"EDGE",sch:"Ohio State"},{src:"CBS",pick:"David Bailey",pos:"EDGE",sch:"Texas Tech"},{src:"PFF",pick:"Arvell Reese",pos:"EDGE",sch:"Ohio State"}],
+  3: [{src:"ESPN",pick:"Jordyn Tyson",pos:"WR",sch:"Arizona State"},{src:"NFL.com",pick:"Jeremiyah Love",pos:"RB",sch:"Notre Dame"},{src:"CBS",pick:"Jordyn Tyson",pos:"WR",sch:"Arizona State"},{src:"PFF",pick:"Rueben Bain Jr.",pos:"EDGE",sch:"Miami"}],
+  4: [{src:"ESPN",pick:"Rueben Bain Jr.",pos:"EDGE",sch:"Miami"},{src:"NFL.com",pick:"Kadyn Proctor",pos:"OT",sch:"Alabama"},{src:"CBS",pick:"Rueben Bain Jr.",pos:"EDGE",sch:"Miami"},{src:"PFF",pick:"Kadyn Proctor",pos:"OT",sch:"Alabama"}],
+  5: [{src:"ESPN",pick:"Jeremiyah Love",pos:"RB",sch:"Notre Dame"},{src:"NFL.com",pick:"Jeremiyah Love",pos:"RB",sch:"Notre Dame"},{src:"CBS",pick:"Caleb Downs",pos:"S",sch:"Ohio State"},{src:"PFF",pick:"Jeremiyah Love",pos:"RB",sch:"Notre Dame"}],
+  6: [{src:"ESPN",pick:"Kadyn Proctor",pos:"OT",sch:"Alabama"},{src:"NFL.com",pick:"Spencer Fano",pos:"OT",sch:"Utah"},{src:"CBS",pick:"Kadyn Proctor",pos:"OT",sch:"Alabama"},{src:"PFF",pick:"Spencer Fano",pos:"OT",sch:"Utah"}],
+  7: [{src:"ESPN",pick:"Jermod McCoy",pos:"CB",sch:"Tennessee"},{src:"NFL.com",pick:"Jermod McCoy",pos:"CB",sch:"Tennessee"},{src:"CBS",pick:"Keldric Faulk",pos:"EDGE",sch:"Auburn"},{src:"PFF",pick:"Jermod McCoy",pos:"CB",sch:"Tennessee"}],
+  8: [{src:"ESPN",pick:"Spencer Fano",pos:"OT",sch:"Utah"},{src:"NFL.com",pick:"Sonny Styles",pos:"LB",sch:"Ohio State"},{src:"CBS",pick:"Spencer Fano",pos:"OT",sch:"Utah"},{src:"PFF",pick:"Keldric Faulk",pos:"EDGE",sch:"Auburn"}],
+  9: [{src:"ESPN",pick:"Peter Woods",pos:"DT",sch:"Clemson"},{src:"NFL.com",pick:"Peter Woods",pos:"DT",sch:"Clemson"},{src:"CBS",pick:"Jeremiyah Love",pos:"RB",sch:"Notre Dame"},{src:"PFF",pick:"Peter Woods",pos:"DT",sch:"Clemson"}],
+  10: [{src:"ESPN",pick:"Caleb Downs",pos:"S",sch:"Ohio State"},{src:"NFL.com",pick:"Caleb Downs",pos:"S",sch:"Ohio State"},{src:"CBS",pick:"Caleb Downs",pos:"S",sch:"Ohio State"},{src:"PFF",pick:"Sonny Styles",pos:"LB",sch:"Ohio State"}],
+  11: [{src:"ESPN",pick:"Keldric Faulk",pos:"EDGE",sch:"Auburn"},{src:"NFL.com",pick:"Keldric Faulk",pos:"EDGE",sch:"Auburn"},{src:"CBS",pick:"Francis Mauigoa",pos:"OT",sch:"Washington"},{src:"PFF",pick:"Jermod McCoy",pos:"CB",sch:"Tennessee"}],
+  12: [{src:"ESPN",pick:"Carnell Tate",pos:"WR",sch:"Ohio State"},{src:"NFL.com",pick:"Francis Mauigoa",pos:"OT",sch:"Washington"},{src:"CBS",pick:"Carnell Tate",pos:"WR",sch:"Ohio State"},{src:"PFF",pick:"Sonny Styles",pos:"LB",sch:"Ohio State"}],
+  13: [{src:"ESPN",pick:"Makai Lemon",pos:"WR",sch:"USC"},{src:"NFL.com",pick:"Carnell Tate",pos:"WR",sch:"Ohio State"},{src:"CBS",pick:"Makai Lemon",pos:"WR",sch:"USC"},{src:"PFF",pick:"Carnell Tate",pos:"WR",sch:"Ohio State"}],
+  14: [{src:"ESPN",pick:"Francis Mauigoa",pos:"OT",sch:"Washington"},{src:"NFL.com",pick:"Francis Mauigoa",pos:"OT",sch:"Washington"},{src:"CBS",pick:"Francis Mauigoa",pos:"OT",sch:"Washington"},{src:"PFF",pick:"Francis Mauigoa",pos:"OT",sch:"Washington"}],
+  15: [{src:"ESPN",pick:"Sonny Styles",pos:"LB",sch:"Ohio State"},{src:"NFL.com",pick:"Akheem Mesidor",pos:"EDGE",sch:"Miami"},{src:"CBS",pick:"Sonny Styles",pos:"LB",sch:"Ohio State"},{src:"PFF",pick:"Akheem Mesidor",pos:"EDGE",sch:"Miami"}],
+};
+function getConsensus(pick) {
+  return CONSENSUS[pick] || [
+    {src:"ESPN",pick:"Available BPA",pos:"—",sch:"—"},
+    {src:"NFL.com",pick:"Available BPA",pos:"—",sch:"—"},
+    {src:"CBS",pick:"Available BPA",pos:"—",sch:"—"},
+    {src:"PFF",pick:"Available BPA",pos:"—",sch:"—"},
+  ];
+}
+
+// Pre-draft context items — live sync replaces/prepends these once the draft starts
+const INITIAL_NEWS = [
+  {source:"Adam Schefter", handle:"@AdamSchefter", outlet:"ESPN", time:"12m ago", tag:"trade",
+   text:"Cowboys fielding active trade calls on picks #12 and #20. Jerry Jones described as 'open for business' by multiple team sources."},
+  {source:"Ian Rapoport", handle:"@RapSheet", outlet:"NFL Network", time:"34m ago", tag:"rumor",
+   text:"Cardinals' asking price for pick #3 is a 2027 first-round pick plus additional compensation, per team sources."},
+  {source:"Tom Pelissero", handle:"@TomPelissero", outlet:"NFL Network", time:"48m ago", tag:"report",
+   text:"Jets canceled their pre-draft visit with Texas Tech EDGE David Bailey — reportedly because they've already done their homework."},
+  {source:"Dianna Russini", handle:"@DMRussini", outlet:"The Athletic", time:"1h ago", tag:"rumor",
+   text:"Multiple team sources say Jordyn Tyson is the most talented WR in this class. Expected to be the first receiver off the board."},
+  {source:"Albert Breer", handle:"@AlbertBreer", outlet:"SI/MMQB", time:"2h ago", tag:"report",
+   text:"Saints flagged as a trade-up candidate. Mickey Loomis 'will move fast and pay' if a franchise-altering player slips."},
+  {source:"Jordan Schultz", handle:"@Schultz_Report", outlet:"Bleacher Report", time:"2h ago", tag:"alert",
+   text:"Jeremiyah Love's range is anywhere from #3 to #12. Biggest wildcard on the board tonight per multiple GM sources."},
+  {source:"Mike Garafolo", handle:"@MikeGarafolo", outlet:"NFL Network", time:"3h ago", tag:"report",
+   text:"Steelers GM Omar Khan confirmed Broderick Jones is still limited by a neck injury. OT is the expected target at #21."},
+  {source:"Jeremy Fowler", handle:"@JFowlerESPN", outlet:"ESPN", time:"3h ago", tag:"rumor",
+   text:"Chiefs would 'absolutely' take Jeremiyah Love at #9 if he's available, per sources. Cam Ward weapon acquisition is the priority."},
+  {source:"Peter Schrager", handle:"@PSchrags", outlet:"NFL Network", time:"4h ago", tag:"report",
+   text:"Eagles expected to either trade up OR trade down from #23 — 'no middle ground' under Roseman per league insider."},
+  {source:"Field Yates", handle:"@FieldYates", outlet:"ESPN", time:"5h ago", tag:"rumor",
+   text:"49ers comfortable at #27 but monitoring EDGE market closely. Expect DL or pass rusher regardless of board state."},
+];
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+
+let currentPick = 1;
+let selectedPick = 1;
+let draftedSet = new Set();
+let filterPos = "ALL";
+let tradeHistory = [];
+let tradePicksA = new Set(), tradePicksB = new Set();
+let displayRound = 1;
+
+let followedTeam = "";
+let currentRightTab = "intel";
+let currentCenterTab = "board";
+
+let shotClockStart = null;
+let shotClockDuration = 600000; // R1 = 10 min
+let shotClockTimer = null;
+
+let mockPredictions = []; // {pick, predictedName, actualName, points, matched}
+let mockTotalPts = 0;
+let mockHits = 0;
+let mockClose = 0;
+
+let newsFeed = [...INITIAL_NEWS];
+let recentPickPositions = []; // Last N positions for run detection
+let seenNewsIds = new Set(); // dedup hash for news items
+
+// Live sync state — continuous chained polling (no fixed interval)
+let liveSyncActive = false;
+let lastSyncTime = null;
+let currentSyncStart = null;
+let lastSyncStatus = 'idle'; // idle | syncing | error | ok
+let syncCycleCount = -1;     // increments each sync; cycle 0 (every 3rd) is news-focused
+let syncCountdownInterval = null;
+
+// Trade alert queue (from live sync detections)
+let seenTradeIds = new Set();
+let tradeAlertQueue = [];
+let tradeAlertShowing = false;
+let tradeAlertTimer = null;
+
+// ══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════════════
+
+function gradeColor(g) {
+  if (g >= 9.0) return '#4EA07A';
+  if (g >= 8.5) return '#5090C8';
+  if (g >= 8.0) return '#C49E58';
+  if (g >= 7.5) return '#C87840';
+  return '#8878B8';
+}
+function gradeRingHTML(g) {
+  const c = gradeColor(g), r = 14, circ = 2*Math.PI*r;
+  const fill = Math.max(0, Math.min(1,(g-4)/6)) * circ;
+  return `<div class="grade-ring">
+    <svg width="36" height="36" viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
+      <circle cx="18" cy="18" r="${r}" fill="none" stroke="${c}" stroke-width="2"
+        stroke-dasharray="${fill.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round"/>
+    </svg>
+    <div class="grade-val" style="color:${c}">${g.toFixed(1)}</div>
+  </div>`;
+}
+function clockDurationForRound(r) {
+  if (r===1) return 600000; // 10 min
+  if (r===2) return 420000; // 7 min
+  return 300000; // 5 min
+}
+function formatMS(ms) {
+  if (ms <= 0) return "0:00";
+  const m = Math.floor(ms/60000);
+  const s = Math.floor((ms%60000)/1000);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER: DRAFT ORDER
+// ══════════════════════════════════════════════════════════════════
+
+function renderOrder() {
+  const el = document.getElementById('draft-order');
+  const filtered = PICKS.filter(p => p.round === displayRound);
+  el.innerHTML = filtered.map(p => {
+    const td = TEAM_DATA[p.currentTeam] || {};
+    const clk = p.pick === currentPick;
+    const done = p.pick < currentPick;
+    const sel = p.pick === selectedPick && !clk;
+    const followed = followedTeam && p.currentTeam === followedTeam;
+    return `<div class="pick-row ${clk?'on-clock':''} ${done?'completed':''} ${sel?'selected':''} ${followed?'followed':''}"
+      id="row-${p.pick}" onclick="selectPick(${p.pick})">
+      <div class="pick-num">${p.pick}</div>
+      <div class="pick-mid">
+        <div class="pick-abbr">${td.abbr||'—'} ${clk?'<span class="clock-tag">CLOCK</span>':''}</div>
+        <div class="pick-detail">
+          ${p.via?`<span class="via">via ${p.via}</span> · `:''}${(td.needs||[]).slice(0,2).join(' · ')}
+          ${p.result?`<br><span style="color:var(--green);font-family:var(--mono);font-size:9px">✓ ${p.result}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function setRound(r) {
+  displayRound = r;
+  document.querySelectorAll('.col:first-child .tab').forEach((t,i)=>t.classList.toggle('active',i===r-1));
+  renderOrder();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER: BIG BOARD
+// ══════════════════════════════════════════════════════════════════
+
+function renderBoard() {
+  // Position groups for aggregate filters
+  const POS_GROUPS = {
+    OL:  ["OT","OG","C"],         // offensive line
+    DB:  ["CB","S"],              // defensive backs
+  };
+  const el = document.getElementById('big-board');
+  const visible = PROSPECTS.filter(p => {
+    if (filterPos === "ALL") return true;
+    const group = POS_GROUPS[filterPos];
+    if (group) return group.includes(p.pos);
+    return p.pos === filterPos;
+  });
+  el.innerHTML = visible.map((p,i) => {
+    const drafted = draftedSet.has(p.name);
+    const mockedAt = mockPredictions.find(m => m.predictedName === p.name && m.actualName === null);
+    // Cap stagger at 0.2s — items past index 20 all animate together, so switching
+    // filters feels snappy instead of taking a full second to settle on 100-item lists
+    const delay = Math.min(i * 0.01, 0.2);
+    return `<div class="prospect-row ${drafted?'drafted':''}" style="animation-delay:${delay}s">
+      <div class="rank-num">${p.rank}</div>
+      <div class="pos-dot dot-${p.pos}"></div>
+      <div class="pos-badge p-${p.pos}">${p.pos}</div>
+      <div class="p-info" onclick="openProspectModal('${p.name.replace(/'/g,"\\'")}')">
+        <div class="p-name">${p.name}${mockedAt?` <span style="font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--blue);margin-left:4px">• YOUR MOCK #${mockedAt.pick}</span>`:''}</div>
+        <div class="p-school">${p.school}</div>
+      </div>
+      ${gradeRingHTML(p.grade)}
+      ${drafted
+        ? `<span class="p-picked-tag">PICKED</span>`
+        : ``}
+    </div>`;
+  }).join('');
+  const total = PROSPECTS.length, d = draftedSet.size;
+  document.getElementById('st-avail').textContent = total - d;
+  document.getElementById('st-drafted').textContent = d;
+  document.getElementById('st-picks').textContent = Math.max(0, PICKS.length-(currentPick-1));
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER: WAR ROOM / INTEL
+// ══════════════════════════════════════════════════════════════════
+
+function selectPick(pickNum) {
+  selectedPick = pickNum;
+  const p = PICKS.find(x=>x.pick===pickNum);
+  if (!p) return;
+  const td = TEAM_DATA[p.currentTeam] || {};
+  document.getElementById('clk-pick').textContent =
+    `PICK #${p.pick}${p.via?' · VIA '+p.via:''} · ROUND ${p.round}`;
+  document.getElementById('clk-team').textContent = p.currentTeam;
+  document.getElementById('clk-gm').textContent = `GM: ${td.gm || 'Unknown'}`;
+  document.getElementById('clk-needs').innerHTML = (td.needs||[]).map((n,i)=>
+    `<div class="need-pill np-${i+1}">${n}</div>`).join('');
+  document.getElementById('gm-tends').innerHTML = (td.notes||[]).map(t=>
+    `<div class="tend-item">${t}</div>`).join('');
+  // Also update consensus header
+  document.getElementById('cons-pick').textContent =
+    `PICK #${p.pick}${p.via?' · VIA '+p.via:''} · ROUND ${p.round}`;
+  document.getElementById('cons-team').textContent = p.currentTeam;
+  renderConsensus();
+  renderOrder();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SHOT CLOCK — starts only when prior pick is locked in
+// ══════════════════════════════════════════════════════════════════
+
+function setClockWaiting() {
+  // Draft hasn't started or no picks yet
+  if (shotClockTimer) { clearInterval(shotClockTimer); shotClockTimer = null; }
+  shotClockStart = null;
+  const clockEl = document.getElementById('shot-clock');
+  clockEl.classList.remove('warning','ended','pre-draft');
+  clockEl.classList.add('waiting');
+  document.getElementById('sc-time').textContent = '—:—';
+  document.getElementById('sc-value').textContent = 'Awaiting Pick';
+  document.getElementById('sc-progress').setAttribute('stroke-dashoffset', '113');
+  document.getElementById('sc-progress').setAttribute('stroke', 'var(--muted)');
+}
+
+function startShotClock() {
+  shotClockStart = Date.now();
+  const p = PICKS.find(x=>x.pick===currentPick);
+  shotClockDuration = clockDurationForRound(p ? p.round : 1);
+  const clockEl = document.getElementById('shot-clock');
+  clockEl.classList.remove('waiting','pre-draft','warning','ended');
+  document.getElementById('sc-value').textContent = `Round ${p?p.round:1}`;
+  document.getElementById('sc-progress').setAttribute('stroke', 'var(--gold)');
+  if (shotClockTimer) clearInterval(shotClockTimer);
+  shotClockTimer = setInterval(updateShotClock, 1000);
+  updateShotClock();
+}
+function updateShotClock() {
+  if (!shotClockStart) return;
+  const elapsed = Date.now() - shotClockStart;
+  const remaining = Math.max(0, shotClockDuration - elapsed);
+  const pct = remaining / shotClockDuration;
+  const clockEl = document.getElementById('shot-clock');
+  const timeEl = document.getElementById('sc-time');
+  const ring = document.getElementById('sc-ring');
+  const progress = document.getElementById('sc-progress');
+  const circ = 113;
+  progress.setAttribute('stroke-dashoffset', (circ * (1 - pct)).toFixed(1));
+
+  timeEl.textContent = formatMS(remaining);
+
+  if (remaining < 60000 && remaining > 0) {
+    clockEl.classList.add('warning');
+    ring.classList.add('warning');
+    clockEl.classList.remove('ended');
+    progress.setAttribute('stroke', 'var(--red-warn)');
+  } else if (remaining <= 0) {
+    clockEl.classList.remove('warning');
+    clockEl.classList.add('ended');
+    progress.setAttribute('stroke', 'var(--red)');
+  } else {
+    clockEl.classList.remove('warning', 'ended');
+    ring.classList.remove('warning');
+    progress.setAttribute('stroke', 'var(--gold)');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SCARCITY — clear, obvious status
+// ══════════════════════════════════════════════════════════════════
+
+function renderScarcity() {
+  const positions = ['QB','EDGE','OT','WR','RB','CB','DT','S','LB','TE','OG'];
+  const items = positions.map(pos => {
+    const remaining = PROSPECTS.filter(p => p.pos === pos && p.rank <= 30 && !draftedSet.has(p.name)).length;
+    const total = PROSPECTS.filter(p => p.pos === pos && p.rank <= 30).length;
+    if (total === 0) return null;
+    let stateClass, tag;
+    if (remaining === 0) {
+      stateClass = 'si-gone';
+      tag = '<span class="si-tag">ALL GONE</span>';
+    } else if (remaining === 1) {
+      stateClass = 'si-crit';
+      tag = '<span class="si-tag">LAST ONE LEFT</span>';
+    } else if (remaining === 2) {
+      stateClass = 'si-warn';
+      tag = '<span class="si-tag">LOW</span>';
+    } else {
+      stateClass = 'si-ok';
+      tag = '';
+    }
+    return `<div class="scarcity-item ${stateClass}" title="${remaining} of ${total} elite ${pos} prospects remaining (top-30 big board)">
+      <span class="si-pos p-${pos}">${pos}</span>
+      <span class="si-count">${remaining}</span>
+      ${tag}
+    </div>`;
+  }).filter(Boolean).join('');
+  document.getElementById('scarcity-items').innerHTML = items;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  POSITION RUN DETECTION
+// ══════════════════════════════════════════════════════════════════
+
+function checkPositionRun() {
+  const recent = recentPickPositions.slice(-4);
+  if (recent.length < 3) return;
+  const counts = {};
+  recent.forEach(p => counts[p] = (counts[p]||0)+1);
+  const alertEl = document.getElementById('run-alert');
+  for (const [pos, count] of Object.entries(counts)) {
+    if (count >= 3) {
+      const text = `${pos} RUN · ${count} OF LAST ${recent.length} PICKS`;
+      document.getElementById('run-alert-text').textContent = text;
+      alertEl.classList.add('show');
+      // Add to news feed
+      addNewsItem({src:"Draft Desk",time:"Now",tag:"alert",text:`${pos} run detected — ${count} of last ${recent.length} picks at that position.`});
+      return;
+    }
+  }
+  alertEl.classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MARK DRAFTED + POINTS + PICK ADVANCE
+// ══════════════════════════════════════════════════════════════════
+
+function markDrafted(name, meta) {
+  // meta is optional: {pos, school, team} — used by live sync to add unknown prospects / correct team
+  let pr = PROSPECTS.find(p => p.name === name);
+
+  // Dynamically add unknown prospect (common for later-round picks not in top 60)
+  if (!pr && meta && meta.pos) {
+    pr = {
+      rank: PROSPECTS.length + 1,
+      name: name,
+      pos: meta.pos,
+      school: meta.school || '—',
+      grade: 5.0,
+      note: `Selected live from draft broadcast.`,
+      strengths: [], weaknesses: [], comp: ''
+    };
+    PROSPECTS.push(pr);
+  }
+  if (!pr) return; // can't proceed without prospect data
+
+  draftedSet.add(name);
+  const p = PICKS.find(x => x.pick === currentPick);
+
+  // Live-sync team correction: if the reported team doesn't match our state, a trade happened
+  if (p && meta && meta.team && TEAM_DATA[meta.team] && p.currentTeam !== meta.team) {
+    const oldTeam = p.currentTeam;
+    p.via = TEAM_DATA[oldTeam]?.abbr || '';
+    p.currentTeam = meta.team;
+    addNewsItem({src:"Trade Wire", time:"Now", tag:"trade",
+      text:`Trade detected: Pick #${p.pick} now with ${meta.team} (was ${oldTeam}).`});
+  }
+
+  if (p) p.result = `${pr.pos} ${name.split(' ').pop()}`;
+
+  // Position run tracking
+  recentPickPositions.push(pr.pos);
+
+  // Mock scoring
+  const prediction = mockPredictions.find(m => m.pick === currentPick && m.actualName === null);
+  if (prediction) {
+    prediction.actualName = name;
+    const predictedPlayer = PROSPECTS.find(p => p.name === prediction.predictedName);
+    if (prediction.predictedName === name) {
+      prediction.points = 10;
+      prediction.matched = 'exact';
+      mockHits++;
+    } else if (predictedPlayer && predictedPlayer.pos === pr.pos) {
+      prediction.points = 5;
+      prediction.matched = 'pos';
+      mockClose++;
+    } else {
+      prediction.points = 0;
+      prediction.matched = 'miss';
+    }
+    mockTotalPts += prediction.points;
+    renderMockStats();
+    renderMockSlots();
+  }
+
+  // Add news item for notable picks
+  if (pr.rank <= 5 || (p && p.round === 1 && pr.pos === "QB")) {
+    addNewsItem({src:"The Pick",time:"Now",tag:"pick",text:`${p.currentTeam} selects ${pr.pos} ${name} with pick #${p.pick}.`});
+  }
+
+  // Advance — start clock for NEXT pick (the one now on the clock)
+  if (currentPick < PICKS.length) {
+    currentPick++;
+    selectPick(currentPick);
+    startShotClock();
+  } else {
+    setClockWaiting();
+    document.getElementById('sc-value').textContent = 'Draft Complete';
+  }
+  document.getElementById('pick-counter').textContent = `Pick ${currentPick} of ${PICKS.length}`;
+  renderBoard();
+  renderOrder();
+  renderScarcity();
+  checkPositionRun();
+  renderCapital();
+  renderMockSlots();
+  updateFollowBanner();
+  clearAI();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MOCK PREDICTION — pre-fillable slot system
+// ══════════════════════════════════════════════════════════════════
+
+function setMockPrediction(pickNum, playerName) {
+  const existing = mockPredictions.find(m => m.pick === pickNum);
+
+  if (existing) {
+    // Don't mutate predictions that have already been scored
+    if (existing.actualName !== null) return;
+    if (!playerName) {
+      mockPredictions = mockPredictions.filter(m => m.pick !== pickNum);
+    } else {
+      existing.predictedName = playerName;
+    }
+  } else if (playerName) {
+    mockPredictions.push({
+      pick: pickNum,
+      predictedName: playerName,
+      actualName: null,
+      points: 0,
+      matched: null
+    });
+  }
+
+  renderMockStats();
+  renderMockSlots(); // refresh every slot — the claimed player now disappears from other dropdowns
+  renderBoard();     // update "• YOUR MOCK #X" annotation on big board
+}
+
+function clearAllMockPredictions() {
+  // Keep scored predictions (history), drop pending ones
+  mockPredictions = mockPredictions.filter(m => m.actualName !== null);
+  renderMockSlots();
+  renderMockStats();
+  renderBoard();
+  showToast('Pending mock predictions cleared');
+}
+
+function renderMockStats() {
+  document.getElementById('mock-pts').textContent = mockTotalPts;
+  document.getElementById('mock-hits').textContent = mockHits;
+  document.getElementById('mock-close').textContent = mockClose;
+  const made = mockPredictions.filter(m => m.actualName !== null).length;
+  document.getElementById('mock-pct').textContent = made > 0 ? `${Math.round((mockHits/made)*100)}%` : '—';
+  document.getElementById('mock-score-badge').textContent = mockTotalPts;
+}
+
+function buildMockOptions(selected, currentPickNum) {
+  // Names already locked into OTHER mock slots (excluding this one)
+  const usedElsewhere = new Set(
+    mockPredictions
+      .filter(m => m.pick !== currentPickNum && m.predictedName)
+      .map(m => m.predictedName)
+  );
+
+  // Best available overall — undrafted AND not claimed by another slot
+  const available = PROSPECTS
+    .filter(p => !draftedSet.has(p.name) && !usedElsewhere.has(p.name))
+    .sort((a, b) => a.rank - b.rank);
+
+  let html = '';
+
+  // If this slot's current pick is no longer in the available pool (drafted
+  // elsewhere, or was moved), pin it at the top so the select still reflects it
+  if (selected && !available.find(p => p.name === selected)) {
+    const sp = PROSPECTS.find(x => x.name === selected);
+    if (sp) {
+      const note = draftedSet.has(selected) ? ' · (off board)' : '';
+      html += `<option value="${selected.replace(/"/g,'&quot;')}" selected>#${sp.rank} · ${selected} · ${sp.pos} · ${sp.school}${note}</option>`;
+    }
+  }
+
+  available.forEach(p => {
+    const sel = p.name === selected ? 'selected' : '';
+    html += `<option value="${p.name.replace(/"/g,'&quot;')}" ${sel}>#${p.rank} · ${p.name} · ${p.pos} · ${p.school}</option>`;
+  });
+
+  return html;
+}
+
+function renderMockSlots() {
+  const el = document.getElementById('mock-slots');
+  if (!el) return;
+  const r1 = PICKS.filter(p => p.round === 1);
+  el.innerHTML = r1.map(p => {
+    const td = TEAM_DATA[p.currentTeam] || {};
+    const pred = mockPredictions.find(m => m.pick === p.pick);
+    const isDone = p.pick < currentPick;
+    const isLive = p.pick === currentPick;
+    const hasActual = pred && pred.actualName !== null;
+
+    // Status badge
+    let statusHtml, slotClass = '';
+    if (hasActual) {
+      if (pred.matched === 'exact') {
+        statusHtml = '<div class="mslot-status s-hit">EXACT · +10</div>';
+        slotClass = 'hit done';
+      } else if (pred.matched === 'pos') {
+        statusHtml = '<div class="mslot-status s-close">POS · +5</div>';
+        slotClass = 'close done';
+      } else {
+        statusHtml = '<div class="mslot-status s-miss">MISS · 0</div>';
+        slotClass = 'miss done';
+      }
+    } else if (isDone) {
+      // Pick completed but no prediction was made
+      statusHtml = '<div class="mslot-status s-none">NOT PREDICTED</div>';
+      slotClass = 'done';
+    } else if (isLive) {
+      statusHtml = '<div class="mslot-status s-live">ON CLOCK</div>';
+      slotClass = 'live';
+    } else {
+      statusHtml = '<div class="mslot-status s-pending">AWAITING</div>';
+    }
+
+    // Middle column — editable select for pending picks, read-only for done
+    let middle;
+    if (isDone || hasActual) {
+      const yourPick = pred ? pred.predictedName : '—';
+      const actualPick = p.result || (pred?.actualName) || 'pending';
+      middle = `<div class="mslot-result">
+        <div class="mslot-r-you">You: <strong>${yourPick}</strong></div>
+        <div class="mslot-r-actual">Actual: <strong>${actualPick}</strong></div>
+      </div>`;
+    } else {
+      const selectedName = pred ? pred.predictedName : '';
+      const hasVal = selectedName ? 'has-value' : '';
+      middle = `<select class="mslot-select ${hasVal}" onchange="setMockPrediction(${p.pick}, this.value)">
+        <option value="">— select prospect —</option>
+        ${buildMockOptions(selectedName, p.pick)}
+      </select>`;
+    }
+
+    return `<div class="mock-slot ${slotClass}">
+      <div class="mslot-num">${p.pick}</div>
+      <div class="mslot-team">
+        <div class="mslot-abbr">${td.abbr || ''}</div>
+        <div class="mslot-full">${p.currentTeam}${p.via?` · via ${p.via}`:''}</div>
+      </div>
+      ${middle}
+      ${statusHtml}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CONSENSUS
+// ══════════════════════════════════════════════════════════════════
+
+function renderConsensus() {
+  const p = PICKS.find(x => x.pick === selectedPick);
+  if (!p) return;
+  const consensus = getConsensus(selectedPick);
+  document.getElementById('consensus-list').innerHTML = consensus.map(c => `
+    <div class="cons-entry">
+      <div class="cons-src">${c.src}</div>
+      <div>
+        <div class="cons-pick-name">${c.pick}</div>
+        <div class="cons-pick-meta">${c.pos} · ${c.sch}</div>
+      </div>
+    </div>
+  `).join('');
+  // Summary
+  const picks = consensus.map(c => c.pick);
+  const unique = [...new Set(picks)];
+  let summary;
+  if (unique.length === 1) {
+    summary = `<strong>Unanimous:</strong> All four analysts have ${unique[0]}.`;
+  } else if (unique.length === 2) {
+    const c1 = picks.filter(p => p === unique[0]).length;
+    const c2 = picks.filter(p => p === unique[1]).length;
+    summary = `<strong>Split:</strong> ${c1} on ${unique[0]}, ${c2} on ${unique[1]}.`;
+  } else {
+    summary = `<strong>Wide open:</strong> ${unique.length} different predictions — chaos is in play.`;
+  }
+  document.getElementById('consensus-summary').innerHTML = summary;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CAPITAL LEADERBOARD
+// ══════════════════════════════════════════════════════════════════
+
+function renderCapital() {
+  const standings = Object.keys(TEAM_DATA).map(team => {
+    const teamPicks = PICKS.filter(p => p.currentTeam === team && p.pick >= currentPick);
+    const totalVal = teamPicks.reduce((sum, p) => sum + pickValue(p.pick), 0);
+    return {
+      team,
+      abbr: TEAM_DATA[team].abbr,
+      picks: teamPicks.length,
+      value: totalVal,
+      topPick: teamPicks.length > 0 ? teamPicks[0].pick : null
+    };
+  }).filter(t => t.picks > 0).sort((a, b) => b.value - a.value);
+
+  document.getElementById('capital-list').innerHTML = standings.map((t, i) => `
+    <div class="lb-row ${i < 3 ? 'top-3' : ''}">
+      <div class="lb-rank">${i + 1}</div>
+      <div class="lb-abbr">${t.abbr}</div>
+      <div>
+        <div style="font-size:11px;color:var(--white)">${t.team}</div>
+        <div class="lb-picks">${t.picks} pick${t.picks!==1?'s':''} · Top: #${t.topPick}</div>
+      </div>
+      <div class="lb-val">${t.value.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  NEWS
+// ══════════════════════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════════════════════
+//  NEWS — insider feed with live sync + dedup
+// ══════════════════════════════════════════════════════════════════
+
+// Relative time formatter — "just now", "14s ago", "3m ago", "2h ago"
+function formatRelativeTime(ms) {
+  if (!ms) return 'just now';
+  const diff = Math.floor((Date.now() - ms) / 1000);
+  if (diff < 5) return 'just now';
+  if (diff < 60) return `${diff}s ago`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
+}
+
+// Parse loose time strings like "12m ago", "Now", "just now" back into a timestamp
+function parseTimeAgoToTimestamp(str) {
+  if (!str) return Date.now();
+  const lower = str.toLowerCase().trim();
+  if (lower === 'now' || lower === 'just now') return Date.now();
+  const m = lower.match(/(\d+)\s*([smhd])/);
+  if (!m) return Date.now();
+  const n = parseInt(m[1], 10);
+  const unit = { s: 1000, m: 60000, h: 3600000, d: 86400000 }[m[2]] || 60000;
+  return Date.now() - (n * unit);
+}
+
+// Normalize incoming news items to a canonical schema
+function normalizeNewsItem(item) {
+  const receivedAt = item.receivedAt
+    || (item.time ? parseTimeAgoToTimestamp(item.time) : null)
+    || (item.timeAgo ? parseTimeAgoToTimestamp(item.timeAgo) : null)
+    || Date.now();
+  return {
+    source: item.source || item.src || 'Wire',
+    handle: item.handle || null,
+    outlet: item.outlet || null,
+    receivedAt,                       // ms since epoch — source of truth
+    tag:    item.tag || 'report',
+    text:   item.text || '',
+    url:    item.url || null,
+    breaking: !!item.breaking
+  };
+}
+
+// Stable dedup key so the same report from different sync cycles doesn't stack
+function newsKey(n) {
+  const who = (n.source || '').toLowerCase().trim();
+  const what = (n.text || '').toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0, 80).trim();
+  return `${who}|${what}`;
+}
+
+function addNewsItem(raw) {
+  const item = normalizeNewsItem(raw);
+  const key = newsKey(item);
+  if (seenNewsIds.has(key)) return false;
+  seenNewsIds.add(key);
+
+  // Find the correct sorted insertion index.
+  // newsFeed is kept in descending order by receivedAt (newest first),
+  // so we walk until we find an item older than the one we're inserting.
+  let idx = 0;
+  while (idx < newsFeed.length && newsFeed[idx].receivedAt > item.receivedAt) {
+    idx++;
+  }
+  newsFeed.splice(idx, 0, item);
+  if (newsFeed.length > 60) newsFeed.pop();
+
+  // Mirror that position in the DOM so scroll position is preserved.
+  // Only the newly-inserted element animates in — existing items don't re-render.
+  const feedEl = document.getElementById('news-feed');
+  if (feedEl && feedEl.children.length > 0) {
+    const html = renderNewsEntryHTML(item);
+    if (idx === 0) {
+      feedEl.insertAdjacentHTML('afterbegin', html);
+    } else if (idx >= feedEl.children.length) {
+      feedEl.insertAdjacentHTML('beforeend', html);
+    } else {
+      feedEl.children[idx].insertAdjacentHTML('beforebegin', html);
+    }
+    // Trim overflow from the bottom if we're past the cap
+    while (feedEl.children.length > newsFeed.length) {
+      feedEl.removeChild(feedEl.lastElementChild);
+    }
+    bumpNewsBadge();
+  } else {
+    renderNewsFeed();
+  }
+
+  renderNewsTicker();
+  return true;
+}
+
+// Seed the dedup set with pre-loaded items and sort newest-first so the
+// initial feed is already in correct order when the page renders.
+(function seedNewsDedup() {
+  newsFeed.forEach(item => {
+    const norm = normalizeNewsItem(item);
+    Object.assign(item, norm); // upgrade in place to canonical schema
+    seenNewsIds.add(newsKey(norm));
+  });
+  newsFeed.sort((a, b) => b.receivedAt - a.receivedAt);
+})();
+
+// Single-entry HTML builder — used by both full-feed render and single-prepend
+function renderNewsEntryHTML(n) {
+  const isTweet = !!n.handle;
+  const attribution = isTweet
+    ? `<span class="ne-source">${n.source}</span><span class="ne-handle">${n.handle}</span>${n.outlet ? `<span class="ne-outlet">· ${n.outlet}</span>` : ''}`
+    : `<span class="ne-source">${n.source}</span>${n.outlet && n.outlet !== n.source ? `<span class="ne-outlet">· ${n.outlet}</span>` : ''}`;
+  return `<div class="news-entry ${n.breaking ? 'ne-breaking' : ''} ${isTweet ? 'ne-tweet' : 'ne-article'}">
+    <div class="ne-meta">
+      ${attribution}
+      <span class="ne-tag ne-tag-${n.tag || 'report'}">${(n.tag||'report').toUpperCase()}</span>
+      <span class="ne-time" data-t="${n.receivedAt}">${formatRelativeTime(n.receivedAt)}</span>
+    </div>
+    <div class="ne-text">${n.text}</div>
+  </div>`;
+}
+
+function renderNewsFeed() {
+  const el = document.getElementById('news-feed');
+  if (!el) return;
+  el.innerHTML = newsFeed.map(n => renderNewsEntryHTML(n)).join('');
+}
+
+// "New items since you looked" badge on the News tab
+let newNewsCount = 0;
+function bumpNewsBadge() {
+  if (currentRightTab === 'news') return; // already viewing, no need
+  newNewsCount++;
+  updateNewsBadge();
+}
+function clearNewsBadge() {
+  newNewsCount = 0;
+  updateNewsBadge();
+}
+function updateNewsBadge() {
+  const tab = document.getElementById('news-tab-btn');
+  if (!tab) return;
+  let badge = tab.querySelector('.tab-badge');
+  if (newNewsCount === 0) {
+    if (badge) badge.remove();
+    return;
+  }
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'tab-badge tb-news';
+    tab.appendChild(badge);
+  }
+  badge.textContent = `+${newNewsCount}`;
+}
+
+function renderNewsTicker() {
+  const tickerItems = newsFeed.slice(0, 10).map(n => {
+    const who = n.handle || n.source;
+    const snippet = n.text.length > 110 ? n.text.slice(0, 110) + '…' : n.text;
+    return `<div class="news-item">
+      <span class="ni-who">${who}</span>
+      <span class="ni-tag">${(n.tag||'').toUpperCase()}</span>
+      <span class="ni-text">${snippet}</span>
+      <span class="ni-time" data-t="${n.receivedAt}">${formatRelativeTime(n.receivedAt)}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('news-track').innerHTML = tickerItems + tickerItems;
+}
+
+// Walk every `data-t` timestamp in the DOM and refresh its text.
+// Runs on a 10s tick — text-only update preserves scroll position
+// in the sidebar AND the CSS scroll animation on the ticker.
+function refreshRelativeTimes() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const t = parseInt(el.dataset.t, 10);
+    if (!t) return;
+    const fresh = formatRelativeTime(t);
+    if (el.textContent !== fresh) el.textContent = fresh;
+  });
+}
+setInterval(refreshRelativeTimes, 10000);
+
+// ══════════════════════════════════════════════════════════════════
+//  FOLLOW TEAM
+// ══════════════════════════════════════════════════════════════════
+
+function populateFollowSelect() {
+  const sel = document.getElementById('follow-sel');
+  const opts = Object.keys(TEAM_DATA).sort().map(t =>
+    `<option value="${t}">${TEAM_DATA[t].abbr} · ${t}</option>`
+  ).join('');
+  sel.innerHTML = `<option value="">+ FOLLOW A TEAM</option>${opts}`;
+}
+
+function setFollowedTeam(team) {
+  followedTeam = team;
+  document.getElementById('follow-sel').value = team;
+  updateFollowBanner();
+  renderOrder();
+}
+
+function updateFollowBanner() {
+  const banner = document.getElementById('follow-banner');
+  if (!followedTeam) {
+    banner.classList.remove('show');
+    return;
+  }
+  const td = TEAM_DATA[followedTeam];
+  const upcomingPicks = PICKS.filter(p => p.currentTeam === followedTeam && p.pick >= currentPick);
+  if (!upcomingPicks.length) {
+    banner.classList.add('show');
+    document.getElementById('fb-team').textContent = followedTeam;
+    document.getElementById('fb-info').innerHTML = `No remaining picks this draft.`;
+    document.getElementById('fb-warning').style.display = 'none';
+    return;
+  }
+  const nextPick = upcomingPicks[0];
+  const picksAway = nextPick.pick - currentPick;
+  banner.classList.add('show');
+  document.getElementById('fb-team').textContent = followedTeam;
+  document.getElementById('fb-info').innerHTML =
+    `Next pick: <strong>#${nextPick.pick}</strong> · ${picksAway === 0 ? '<strong>ON THE CLOCK NOW</strong>' : `<strong>${picksAway}</strong> pick${picksAway!==1?'s':''} away`} · ${upcomingPicks.length} total remaining`;
+  document.getElementById('fb-warning').style.display = (picksAway === 2) ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  FILTER / TABS
+// ══════════════════════════════════════════════════════════════════
+
+document.getElementById('filter-bar').addEventListener('click', e => {
+  const btn = e.target.closest('.fb');
+  if (!btn) return;
+  filterPos = btn.dataset.pos;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBoard();
+});
+
+function setCenterTab(tab) {
+  currentCenterTab = tab;
+  document.getElementById('panel-board').classList.toggle('active', tab === 'board');
+  document.getElementById('panel-mock').classList.toggle('active', tab === 'mock');
+  document.querySelectorAll('.col:nth-child(2) .tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='board') || (i===1 && tab==='mock')));
+}
+
+function setRightTab(tab) {
+  currentRightTab = tab;
+  ['intel','consensus','capital','news'].forEach(t => {
+    document.getElementById('panel-'+t).classList.toggle('active', t === tab);
+  });
+  document.querySelectorAll('.col:nth-child(3) .tab').forEach(t => t.classList.remove('active'));
+  const tabs = document.querySelectorAll('.col:nth-child(3) .tab');
+  const idx = ['intel','consensus','capital','news'].indexOf(tab);
+  if (idx >= 0 && tabs[idx]) tabs[idx].classList.add('active');
+  if (tab === 'consensus') renderConsensus();
+  if (tab === 'capital') renderCapital();
+  if (tab === 'news') clearNewsBadge();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TRADE MODAL
+// ══════════════════════════════════════════════════════════════════
+
+const allTeams = Object.keys(TEAM_DATA);
+function openModal(pickNum, e) {
+  if (e) e.stopPropagation();
+  tradePicksA.clear();
+  tradePicksB.clear();
+  const p = PICKS.find(x => x.pick === pickNum);
+  const opts = allTeams.map(t => `<option value="${t}">${TEAM_DATA[t].abbr} · ${t}</option>`).join('');
+  document.getElementById('sel-a').innerHTML = opts;
+  document.getElementById('sel-b').innerHTML = opts;
+  document.getElementById('sel-a').value = p ? p.currentTeam : allTeams[0];
+  document.getElementById('sel-b').value = allTeams.find(t => t !== document.getElementById('sel-a').value) || allTeams[1];
+  if (p) tradePicksA.add(pickNum);
+  document.getElementById('comp-input').value = '';
+  renderSidePicks('a');
+  renderSidePicks('b');
+  updateTradePreview();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function renderSidePicks(side) {
+  const team = document.getElementById(`sel-${side}`).value;
+  const container = document.getElementById(`picks-${side}`);
+  const picked = side === 'a' ? tradePicksA : tradePicksB;
+  const teamPicks = PICKS.filter(p => p.currentTeam === team && p.pick >= currentPick);
+  if (!teamPicks.length) {
+    container.innerHTML = `<div style="font-size:10px;color:var(--muted);font-style:italic;padding:6px 0">No remaining picks.</div>`;
+    updateSideTotal(side);
+    return;
+  }
+  container.innerHTML = teamPicks.map(p => {
+    const sel = picked.has(p.pick);
+    const val = pickValue(p.pick);
+    return `<div class="pick-chip ${sel?'selected':''}" onclick="togglePick('${side}',${p.pick})">
+      <div class="pn">${p.pick}</div>
+      <div class="pt">#${p.pick} · R${p.round}${p.via?' <span class="via">via '+p.via+'</span>':''}</div>
+      <div class="pc-val">${val.toLocaleString()}</div>
+      <div class="pc-check">${sel?'✓':''}</div>
+    </div>`;
+  }).join('');
+  updateSideTotal(side);
+}
+
+function updateSideTotal(side) {
+  const picked = side === 'a' ? tradePicksA : tradePicksB;
+  const total = [...picked].reduce((sum, n) => sum + pickValue(n), 0);
+  document.getElementById(`val-${side}`).textContent = `Total Value: ${total.toLocaleString()}`;
+}
+
+function togglePick(side, pickNum) {
+  const set = side === 'a' ? tradePicksA : tradePicksB;
+  set.has(pickNum) ? set.delete(pickNum) : set.add(pickNum);
+  renderSidePicks(side);
+  updateTradePreview();
+  document.getElementById('btn-confirm').disabled = (tradePicksA.size === 0 && tradePicksB.size === 0);
+}
+
+function updateTradePreview() {
+  const teamA = TEAM_DATA[document.getElementById('sel-a').value]?.abbr || 'A';
+  const teamB = TEAM_DATA[document.getElementById('sel-b').value]?.abbr || 'B';
+  const valA = [...tradePicksA].reduce((s, n) => s + pickValue(n), 0);
+  const valB = [...tradePicksB].reduce((s, n) => s + pickValue(n), 0);
+  const diff = valA - valB;
+  let preview;
+  if (valA === 0 && valB === 0) {
+    preview = 'Select picks to preview trade value.';
+  } else if (Math.abs(diff) < 50) {
+    preview = `<strong>${teamA} gives ${valA.toLocaleString()}</strong> · <strong>${teamB} gives ${valB.toLocaleString()}</strong> — fair trade.`;
+  } else if (diff > 0) {
+    preview = `<strong>${teamA} gives ${valA.toLocaleString()}</strong> vs <strong>${teamB} gives ${valB.toLocaleString()}</strong> — ${teamB} wins by ${diff.toLocaleString()}`;
+  } else {
+    preview = `<strong>${teamA} gives ${valA.toLocaleString()}</strong> vs <strong>${teamB} gives ${valB.toLocaleString()}</strong> — ${teamA} wins by ${Math.abs(diff).toLocaleString()}`;
+  }
+  document.getElementById('trade-preview').innerHTML = preview;
+}
+
+function executeTrade() {
+  const teamA = document.getElementById('sel-a').value;
+  const teamB = document.getElementById('sel-b').value;
+  const comp = document.getElementById('comp-input').value.trim();
+  if (tradePicksA.size === 0 && tradePicksB.size === 0) return;
+
+  const aNames = [], bNames = [];
+  const valA = [...tradePicksA].reduce((s, n) => s + pickValue(n), 0);
+  const valB = [...tradePicksB].reduce((s, n) => s + pickValue(n), 0);
+
+  // Swap ownership
+  tradePicksA.forEach(pickNum => {
+    const p = PICKS.find(x => x.pick === pickNum);
+    if (p) {
+      p.via = TEAM_DATA[p.currentTeam]?.abbr || '';
+      p.currentTeam = teamB;
+      aNames.push(`#${pickNum}`);
+    }
+  });
+  tradePicksB.forEach(pickNum => {
+    const p = PICKS.find(x => x.pick === pickNum);
+    if (p) {
+      p.via = TEAM_DATA[p.currentTeam]?.abbr || '';
+      p.currentTeam = teamA;
+      bNames.push(`#${pickNum}`);
+    }
+  });
+
+  const abbrA = TEAM_DATA[teamA]?.abbr || teamA;
+  const abbrB = TEAM_DATA[teamB]?.abbr || teamB;
+  const summary = `${abbrA} sends ${aNames.join(',')||'—'} → ${abbrB}` +
+    (bNames.length ? ` · ${abbrB} sends ${bNames.join(',')} → ${abbrA}` : '') +
+    (comp ? ` · + ${comp}` : '');
+
+  // Grade the trade
+  const diff = valA - valB;
+  let verdict, verdictClass, gradeText;
+  if (Math.abs(diff) < 50) {
+    verdict = 'EVEN'; verdictClass = 'even'; gradeText = 'Fair Trade';
+  } else if (diff > 0) {
+    verdict = `${abbrB} WINS`; verdictClass = 'win'; gradeText = `${abbrB} Wins`;
+  } else {
+    verdict = `${abbrA} WINS`; verdictClass = 'win'; gradeText = `${abbrA} Wins`;
+  }
+
+  tradeHistory.unshift({ summary, teamA, teamB, aNames, bNames, comp, valA, valB, diff, verdict: gradeText });
+  renderTradeLog();
+
+  // Add to news feed
+  addNewsItem({src:"Trade Wire", time:"Now", tag:"trade", text:`TRADE EXECUTED: ${summary}`});
+
+  closeModal();
+
+  // Show grade card
+  showGradeCard(abbrA, valA, abbrB, valB, verdict, verdictClass, diff);
+
+  renderOrder();
+  renderCapital();
+  renderMockSlots();
+  // If on-clock pick changed, update war room
+  selectPick(selectedPick);
+
+  // Flash affected rows
+  [...tradePicksA, ...tradePicksB].forEach(n => {
+    const r = document.getElementById(`row-${n}`);
+    if (r) {
+      r.classList.add('row-flash');
+      setTimeout(() => r.classList.remove('row-flash'), 1000);
+    }
+  });
+
+  updateFollowBanner();
+  clearAI();
+  setTimeout(() => predict(), 800);
+}
+
+function showGradeCard(abbrA, valA, abbrB, valB, verdict, verdictClass, diff) {
+  const card = document.getElementById('grade-card');
+  card.innerHTML = `
+    <div class="gc-label">TRADE GRADE · JIMMY JOHNSON VALUE</div>
+    <div class="gc-teams">${abbrA} ⇄ ${abbrB}</div>
+    <div class="gc-grid">
+      <div class="gc-side">
+        <div class="gc-side-abbr">${abbrA}</div>
+        <div class="gc-side-val">Gave: ${valA.toLocaleString()}</div>
+      </div>
+      <div class="gc-arrow">⇄</div>
+      <div class="gc-side">
+        <div class="gc-side-abbr">${abbrB}</div>
+        <div class="gc-side-val">Gave: ${valB.toLocaleString()}</div>
+      </div>
+    </div>
+    <div class="gc-verdict ${verdictClass}">${verdict}</div>
+    <div class="gc-diff">${Math.abs(diff) < 50 ? 'Within 50 points — even exchange' : `Value differential: ${Math.abs(diff).toLocaleString()} points`}</div>
+  `;
+  card.classList.add('show');
+  setTimeout(() => card.classList.remove('show'), 4200);
+}
+
+function renderTradeLog() {
+  const el = document.getElementById('trade-history');
+  if (!tradeHistory.length) {
+    el.innerHTML = `<div class="trade-log-empty">No trades executed yet.</div>`;
+    return;
+  }
+  el.innerHTML = tradeHistory.map(t => {
+    const gradeClass = Math.abs(t.diff) < 50 ? 'good-b' : 'good-a';
+    return `<div class="trade-entry">
+      <div class="te-label">TRADE <span class="te-grade ${gradeClass}">${t.verdict}</span></div>
+      ${t.summary}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PROSPECT MODAL
+// ══════════════════════════════════════════════════════════════════
+
+function openProspectModal(name) {
+  const p = PROSPECTS.find(x => x.name === name);
+  if (!p) return;
+  const overlay = document.getElementById('prospect-overlay');
+  const posCls = `p-${p.pos}`;
+  const hasAdvanced = !!p.height;
+
+  const combineCells = hasAdvanced ? `
+    <div class="pm-combine">
+      <div class="pm-combine-cell"><div class="pm-c-val">${p.height}</div><div class="pm-c-lbl">HEIGHT</div></div>
+      <div class="pm-combine-cell"><div class="pm-c-val">${p.weight} lb</div><div class="pm-c-lbl">WEIGHT</div></div>
+      <div class="pm-combine-cell"><div class="pm-c-val">${p.forty}</div><div class="pm-c-lbl">40-YD</div></div>
+      <div class="pm-combine-cell"><div class="pm-c-val">${p.bench}</div><div class="pm-c-lbl">BENCH</div></div>
+      <div class="pm-combine-cell"><div class="pm-c-val">${p.vert}</div><div class="pm-c-lbl">VERT</div></div>
+      <div class="pm-combine-cell"><div class="pm-c-val">#${p.rank}</div><div class="pm-c-lbl">BIG BOARD</div></div>
+    </div>` : '';
+
+  const statsGrid = hasAdvanced && p.stats ? Object.entries(p.stats).map(([k,v]) =>
+    `<div class="pm-stat-cell"><div class="pm-s-val">${v}</div><div class="pm-s-lbl">${k.toUpperCase()}</div></div>`
+  ).join('') : '<div style="font-size:11px;color:var(--muted);font-style:italic">Detailed stats not available for this prospect.</div>';
+
+  const strengths = (p.strengths || []).map(s => `<div class="pm-trait pos">${s}</div>`).join('');
+  const weaknesses = (p.weaknesses || []).map(s => `<div class="pm-trait neg">${s}</div>`).join('');
+
+  document.getElementById('pm-head-title').innerHTML = `Prospect · <span style="color:var(--gold)">#${p.rank}</span>`;
+  document.getElementById('pm-body').innerHTML = `
+    <div class="pm-left">
+      <div class="pm-pos-badge ${posCls}">${p.pos}</div>
+      <div class="pm-name">${p.name}</div>
+      <div class="pm-meta">
+        <span>${p.school}</span>
+      </div>
+      <div class="pm-big-grade">
+        <div class="pm-big-grade-val" style="color:${gradeColor(p.grade)}">${p.grade.toFixed(1)}</div>
+        <div class="pm-big-grade-lbl">DRAFT GRADE</div>
+      </div>
+      ${combineCells}
+    </div>
+    <div class="pm-right">
+      <div class="pm-section">
+        <div class="pm-sec-label">SCOUTING REPORT</div>
+        <div class="pm-report">${p.note}</div>
+      </div>
+      ${p.comp ? `<div class="pm-section">
+        <div class="pm-sec-label">PRO COMPARISON</div>
+        <div class="pm-comp"><span class="lbl">PLAYS LIKE</span>${p.comp}</div>
+      </div>` : ''}
+      ${strengths ? `<div class="pm-section">
+        <div class="pm-sec-label">STRENGTHS</div>
+        ${strengths}
+      </div>` : ''}
+      ${weaknesses ? `<div class="pm-section">
+        <div class="pm-sec-label">AREAS FOR DEVELOPMENT</div>
+        ${weaknesses}
+      </div>` : ''}
+      ${hasAdvanced ? `<div class="pm-section">
+        <div class="pm-sec-label">2025 SEASON STATS</div>
+        <div class="pm-stats">${statsGrid}</div>
+      </div>` : ''}
+    </div>
+  `;
+  overlay.classList.add('open');
+}
+
+function closeProspectModal() {
+  document.getElementById('prospect-overlay').classList.remove('open');
+}
+function handleProspectOverlayClick(e) {
+  if (e.target === document.getElementById('prospect-overlay')) closeProspectModal();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════════════
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  AI PREDICTION
+// ══════════════════════════════════════════════════════════════════
+
+function clearAI() {
+  document.getElementById('ai-body').innerHTML =
+    `<span style="color:var(--muted);font-style:italic;font-size:10px">Board updated — click Predict for fresh analysis.</span>`;
+}
+
+async function predict() {
+  const btn = document.getElementById('ai-btn');
+  const body = document.getElementById('ai-body');
+  btn.disabled = true;
+  body.innerHTML = `<div class="ai-thinking">Analyzing<span class="ai-dots"><span>.</span><span>.</span><span>.</span></span></div>`;
+
+  const p = PICKS.find(x => x.pick === currentPick);
+  if (!p) { btn.disabled = false; return; }
+  const td = TEAM_DATA[p.currentTeam] || {};
+  const available = PROSPECTS.filter(x => !draftedSet.has(x.name));
+  const drafted = PROSPECTS.filter(x => draftedSet.has(x.name));
+  const trades = tradeHistory.length ? tradeHistory.map(t => t.summary).join('; ') : 'None';
+  const runs = recentPickPositions.slice(-4);
+
+  const prompt = `You are a veteran NFL draft analyst. It is now pick #${p.pick} of the 2026 NFL Draft (Round ${p.round}).
+
+TEAM ON THE CLOCK: ${p.currentTeam}${p.via?' (pick acquired via '+p.via+')':''}
+GM: ${td.gm||'Unknown'}
+Top Needs: ${(td.needs||[]).join(', ')}
+GM Style: ${(td.notes||[]).slice(0,2).join(' ')}
+
+TRADES EXECUTED THIS DRAFT: ${trades}
+LAST 4 PICK POSITIONS: ${runs.join(', ')||'None yet'}
+
+ALREADY DRAFTED (${drafted.length} picks): ${drafted.length?drafted.map(x=>`${x.pos} ${x.name}`).join(', '):'None yet'}
+
+TOP AVAILABLE PROSPECTS:
+${available.slice(0,14).map(x=>`#${x.rank} ${x.name} (${x.pos}, ${x.school}) — ${x.grade}`).join('\n')}
+
+In 3-4 concise sentences:
+1. Most likely pick with clear reasoning
+2. One compelling alternative or trade scenario
+3. Any risk, positional run effect, or wildcard to watch
+
+Start your response with exactly: "PICK: [PLAYER NAME · POSITION]" on its own line.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content?.[0]?.text || '').trim();
+    const lines = text.split('\n').filter(l => l.trim());
+    let html = '';
+    for (const line of lines) {
+      if (line.startsWith('PICK:')) {
+        html += `<span class="ai-pred-name">${line.replace('PICK:','').trim()}</span>`;
+      } else {
+        html += `<p style="margin-bottom:8px">${line}</p>`;
+      }
+    }
+    body.innerHTML = html;
+  } catch (err) {
+    body.innerHTML = `<span style="color:var(--red);font-size:10px">Connection error — please retry.</span>`;
+  }
+  btn.disabled = false;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════════════════════
+//  LIVE SYNC — polls the API with web search every 60s
+// ══════════════════════════════════════════════════════════════════
+
+// Resolve a loose team name to a canonical TEAM_DATA key
+function resolveTeam(name) {
+  if (!name) return null;
+  if (TEAM_DATA[name]) return name;
+  const lower = name.toLowerCase().trim();
+  for (const t of Object.keys(TEAM_DATA)) {
+    if (t.toLowerCase() === lower) return t;
+    if (TEAM_DATA[t].abbr.toLowerCase() === lower) return t;
+  }
+  for (const t of Object.keys(TEAM_DATA)) {
+    if (t.toLowerCase().includes(lower) || lower.includes(t.toLowerCase())) return t;
+  }
+  // Token match: "raiders" → "Las Vegas Raiders"
+  for (const t of Object.keys(TEAM_DATA)) {
+    const tokens = t.toLowerCase().split(' ');
+    for (const w of tokens) {
+      if (w.length > 3 && lower.includes(w)) return t;
+    }
+  }
+  return null;
+}
+
+// Resolve a player name to canonical form (last-name fallback)
+function resolveProspect(name) {
+  if (!name) return null;
+  const lower = name.toLowerCase();
+  const exact = PROSPECTS.find(p => p.name.toLowerCase() === lower);
+  if (exact) return exact.name;
+  const last = lower.split(' ').pop();
+  const match = PROSPECTS.find(p => p.name.toLowerCase().split(' ').pop() === last);
+  if (match) return match.name;
+  return name; // use as-is; markDrafted will auto-add
+}
+
+async function liveSync() {
+  if (lastSyncStatus === 'syncing') return;
+  lastSyncStatus = 'syncing';
+  currentSyncStart = Date.now();
+  updateSyncUI();
+
+  let hadError = false;
+  const now = new Date();
+
+  // Alternate prompts: every 3rd cycle is news-focused so news doesn't get
+  // squeezed out by the picks/trades ask. Cycles 0,1 = picks+trades+news;
+  // cycle 2 = pure news (dedicated budget, more diverse sources).
+  syncCycleCount = (syncCycleCount + 1) % 3;
+  const newsOnlyCycle = (syncCycleCount === 0);
+
+  const fullPrompt = `You are tracking the live 2026 NFL Draft happening RIGHT NOW.
+
+Draft details:
+- Date: Thursday, April 23, 2026
+- Start time: 8:00 PM ET in Pittsburgh
+- Current time: ${now.toString()}
+- Round 1 tonight; Rounds 2-3 tomorrow
+
+Search the web (including X/Twitter) for the most recent CONFIRMED:
+1. Draft picks reported by credible sources
+2. Trades between teams (picks, players, future considerations)
+3. BREAKING NEWS, rumors, and reports from top NFL insiders and publications
+
+A pick or trade is confirmed the moment ANY credible source reports it — do not wait for the on-stage announcement.
+
+TRUSTED INSIDERS:
+- Adam Schefter (@AdamSchefter) ESPN, Ian Rapoport (@RapSheet) NFL Network, Tom Pelissero (@TomPelissero) NFL Network, Mike Garafolo (@MikeGarafolo) NFL Network, Jordan Schultz (@Schultz_Report) FS/BR, Jeremy Fowler (@JFowlerESPN) ESPN, Dianna Russini (@DMRussini) Athletic, Albert Breer (@AlbertBreer) SI, Peter Schrager (@PSchrags) NFLN, Dan Graziano (@DanGrazianoESPN), Field Yates (@FieldYates) ESPN, Charles Robinson (@CharlesRobinson) Yahoo, Josina Anderson (@JosinaAnderson) CBS, Mike Florio (@ProFootballTalk) NBC
+
+TRUSTED PUBLICATIONS: ESPN, NFL.com, The Athletic, Bleacher Report, CBS Sports, SI/MMQB, Yahoo Sports, NBC ProFootballTalk
+
+Current state: pick #${currentPick} is on the clock. Picks 1 through ${currentPick - 1} have been processed.
+
+Return ONLY a raw JSON object (no markdown fences, no prose):
+{
+  "draftStarted": true | false,
+  "picks": [{"pickNumber": 1, "team": "Las Vegas Raiders", "player": "Fernando Mendoza", "position": "QB", "school": "Indiana"}],
+  "trades": [{"teamA":"New York Giants","teamB":"Cincinnati Bengals","aGives":{"picks":[{"pickNumber":25}],"players":[],"future":["2027 2nd round pick"]},"bGives":{"picks":[{"pickNumber":10}],"players":[],"future":[]},"reportedBy":"Adam Schefter","details":"Giants move up"}],
+  "news": [{"source":"Adam Schefter","handle":"@AdamSchefter","outlet":"ESPN","text":"Paraphrased report under 200 chars","tag":"breaking","timeAgo":"2m ago","breaking":true}]
+}
+
+Rules:
+- Picks: full team names, positions in {QB,RB,WR,TE,OT,OG,C,EDGE,DT,LB,CB,S}
+- Trades: teamA gives aGives, teamB gives bGives; include pick numbers and future considerations
+- News: 10-15 most recent reports, paraphrased (copyright), each under 200 chars, with source+outlet; tag in {breaking,trade,rumor,report,pick,visit,alert}
+
+If the draft hasn't started (before 8:00 PM ET), return draftStarted:false but STILL include news items — pre-draft coverage is valuable.`;
+
+  const newsOnlyPrompt = `You are monitoring the NFL Draft newswire on Thursday, April 23, 2026 (${now.toString()}).
+
+Search X/Twitter AND draft-coverage pages RIGHT NOW for the freshest 2026 NFL Draft content. The draft is happening TONIGHT (first pick at 8 PM ET in Pittsburgh).
+
+Pull 12-18 DISTINCT pieces of breaking content from:
+- Adam Schefter (@AdamSchefter), Ian Rapoport (@RapSheet), Tom Pelissero (@TomPelissero), Mike Garafolo (@MikeGarafolo), Jordan Schultz (@Schultz_Report), Jeremy Fowler (@JFowlerESPN), Dianna Russini (@DMRussini), Albert Breer (@AlbertBreer), Peter Schrager (@PSchrags), Dan Graziano (@DanGrazianoESPN), Field Yates (@FieldYates), Charles Robinson (@CharlesRobinson), Josina Anderson (@JosinaAnderson), Mike Florio (@ProFootballTalk)
+- ESPN, NFL.com, The Athletic, Bleacher Report, CBS Sports, SI/MMQB, Yahoo Sports, NBC ProFootballTalk
+
+Prioritize content from the past HOUR. Search terms like: "NFL draft tonight", "draft 2026 report", "Mendoza Raiders", "Jets pick 2", "draft trade", "GM source".
+
+Return ONLY a raw JSON object (no fences, no prose):
+{
+  "news": [{"source":"Adam Schefter","handle":"@AdamSchefter","outlet":"ESPN","text":"Paraphrased report under 200 chars","tag":"breaking","timeAgo":"2m ago","breaking":true}]
+}
+
+Requirements:
+- PARAPHRASE all content, never quote verbatim (copyright)
+- Each item under 200 chars, with "source" name + "outlet"; include "handle" only for real tweets
+- Vary the reporters — don't stack five items from one insider
+- Vary the angles — trade rumors, team visits, pick predictions, positional runs, hot-board intel, workout reports
+- timeAgo: "just now", "3m ago", "18m ago" — be specific
+- breaking: true for items under 5 min old
+- tag in {breaking,trade,rumor,report,pick,visit,alert}
+- Exclude non-draft content, ads, promotional material`;
+
+  const prompt = newsOnlyCycle ? newsOnlyPrompt : fullPrompt;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 2500,
+        messages: [{ role: "user", content: prompt }],
+        tools: [{ type: "web_search_20250305", name: "web_search" }]
+      })
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    let text = '';
+    for (const block of (data.content || [])) {
+      if (block.type === 'text') text += block.text;
+    }
+
+    // Strip markdown fences if present and extract the JSON object
+    text = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('No JSON in response');
+
+    const parsed = JSON.parse(match[0]);
+    console.log(`[sync${newsOnlyCycle ? ':news' : ''}] got`, {
+      picks: parsed.picks?.length || 0,
+      trades: parsed.trades?.length || 0,
+      news: parsed.news?.length || 0
+    });
+    processSyncResults(parsed);
+
+    lastSyncStatus = 'ok';
+    lastSyncTime = Date.now();
+  } catch (err) {
+    console.error('Live sync error:', err);
+    lastSyncStatus = 'error';
+    hadError = true;
+  }
+  currentSyncStart = null;
+  updateSyncUI();
+
+  // Chain the next sync immediately — continuous polling, no fixed interval.
+  // Small delay on success to avoid hammering; longer backoff on error.
+  if (liveSyncActive) {
+    const delay = hadError ? 5000 : 250;
+    setTimeout(() => {
+      if (liveSyncActive && lastSyncStatus !== 'syncing') liveSync();
+    }, delay);
+  }
+}
+
+function processSyncResults(data) {
+  if (!data) return;
+  if (data.draftStarted === false) {
+    // Draft hasn't started — show a clear state
+    document.getElementById('sc-value').textContent = 'Draft Starts 8 PM ET';
+    return;
+  }
+
+  // ── Process trades FIRST (they reshape pick ownership before picks process)
+  if (Array.isArray(data.trades) && data.trades.length) {
+    for (const trade of data.trades) {
+      const id = buildTradeId(trade);
+      if (!id || seenTradeIds.has(id)) continue;
+      seenTradeIds.add(id);
+      applyTrade(trade);
+      queueTradeAlert(trade);
+    }
+  }
+
+  // ── Process news items (dedup + sorted-insertion handled inside addNewsItem)
+  // Order of iteration no longer matters — the feed auto-sorts by receivedAt.
+  if (Array.isArray(data.news) && data.news.length) {
+    let newItems = 0;
+    for (const item of data.news) {
+      if (addNewsItem(item)) newItems++;
+    }
+    if (newItems > 0) {
+      console.log(`[sync] +${newItems} news items`);
+    }
+  }
+
+  // ── Process picks
+  if (!data.picks || !data.picks.length) return;
+
+  // Sort by pick number and process the ones we haven't already
+  const sorted = [...data.picks].sort((a, b) => a.pickNumber - b.pickNumber);
+  let processed = 0;
+  for (const pick of sorted) {
+    if (!pick || !pick.pickNumber || !pick.player) continue;
+    if (pick.pickNumber < currentPick) continue; // already processed
+    if (pick.pickNumber > currentPick) break;    // gap — wait for the missing one
+
+    const playerName = resolveProspect(pick.player);
+    const resolvedTeam = resolveTeam(pick.team);
+
+    markDrafted(playerName, {
+      pos: pick.position,
+      school: pick.school,
+      team: resolvedTeam
+    });
+    processed++;
+  }
+  if (processed > 0) {
+    showToast(`Live sync: ${processed} new pick${processed > 1 ? 's' : ''} locked in`);
+  }
+}
+
+// Build a stable ID for a trade so we don't re-alert duplicates from different sources
+function buildTradeId(trade) {
+  const teamA = resolveTeam(trade.teamA) || trade.teamA;
+  const teamB = resolveTeam(trade.teamB) || trade.teamB;
+  if (!teamA || !teamB) return null;
+  const teams = [teamA, teamB].sort().join('|');
+  const picks = [];
+  if (trade.aGives?.picks) picks.push(...trade.aGives.picks.map(p => p.pickNumber).filter(Boolean));
+  if (trade.bGives?.picks) picks.push(...trade.bGives.picks.map(p => p.pickNumber).filter(Boolean));
+  picks.sort((a, b) => a - b);
+  return `${teams}::${picks.join(',')}`;
+}
+
+// Apply a live-detected trade to our state: swap pick ownership, log it, update UI
+function applyTrade(trade) {
+  const teamA = resolveTeam(trade.teamA);
+  const teamB = resolveTeam(trade.teamB);
+  if (!teamA || !teamB) return;
+  const abbrA = TEAM_DATA[teamA]?.abbr || teamA;
+  const abbrB = TEAM_DATA[teamB]?.abbr || teamB;
+
+  // A → B picks
+  (trade.aGives?.picks || []).forEach(pk => {
+    const p = PICKS.find(x => x.pick === pk.pickNumber);
+    if (p && p.pick >= currentPick && p.currentTeam !== teamB) {
+      p.via = TEAM_DATA[p.currentTeam]?.abbr || '';
+      p.currentTeam = teamB;
+    }
+  });
+  // B → A picks
+  (trade.bGives?.picks || []).forEach(pk => {
+    const p = PICKS.find(x => x.pick === pk.pickNumber);
+    if (p && p.pick >= currentPick && p.currentTeam !== teamA) {
+      p.via = TEAM_DATA[p.currentTeam]?.abbr || '';
+      p.currentTeam = teamA;
+    }
+  });
+
+  // Jimmy Johnson valuation (picks only)
+  const valA = (trade.aGives?.picks || []).reduce((s, p) => s + pickValue(p.pickNumber), 0);
+  const valB = (trade.bGives?.picks || []).reduce((s, p) => s + pickValue(p.pickNumber), 0);
+  const diff = valA - valB;
+  let verdict;
+  if (!valA && !valB) verdict = 'Trade';
+  else if (Math.abs(diff) < 50) verdict = 'Fair Trade';
+  else if (diff > 0) verdict = `${abbrB} Wins`;
+  else verdict = `${abbrA} Wins`;
+
+  // History entry
+  const aPickStr = (trade.aGives?.picks || []).map(p => `#${p.pickNumber}`).join(', ') || '—';
+  const bPickStr = (trade.bGives?.picks || []).map(p => `#${p.pickNumber}`).join(', ') || '—';
+  const summary = `${abbrA} sends ${aPickStr} → ${abbrB} · ${abbrB} sends ${bPickStr} → ${abbrA}`;
+  tradeHistory.unshift({
+    summary, teamA, teamB,
+    aNames: [aPickStr], bNames: [bPickStr],
+    comp: '', valA, valB, diff, verdict
+  });
+  renderTradeLog();
+
+  // News
+  addNewsItem({
+    src: trade.reportedBy || 'Live Sync',
+    time: 'Now',
+    tag: 'trade',
+    text: `TRADE: ${summary}${trade.details ? ' · ' + trade.details : ''}`
+  });
+
+  // Flash affected pick rows
+  const affectedPicks = [
+    ...(trade.aGives?.picks || []).map(p => p.pickNumber),
+    ...(trade.bGives?.picks || []).map(p => p.pickNumber)
+  ].filter(Boolean);
+  affectedPicks.forEach(n => {
+    const r = document.getElementById(`row-${n}`);
+    if (r) {
+      r.classList.add('row-flash');
+      setTimeout(() => r.classList.remove('row-flash'), 1000);
+    }
+  });
+
+  renderOrder();
+  renderCapital();
+  renderMockSlots();
+  selectPick(selectedPick);
+}
+
+// ── Trade alert queue: one shows at a time, next one follows
+function queueTradeAlert(trade) {
+  tradeAlertQueue.push(trade);
+  if (!tradeAlertShowing) showNextTradeAlert();
+}
+
+function showNextTradeAlert() {
+  if (tradeAlertQueue.length === 0) {
+    tradeAlertShowing = false;
+    return;
+  }
+  tradeAlertShowing = true;
+  const next = tradeAlertQueue.shift();
+  renderTradeAlert(next);
+}
+
+function renderTradeAlert(trade) {
+  const overlay = document.getElementById('trade-alert-overlay');
+  const card = document.getElementById('trade-alert-card');
+
+  const teamA = resolveTeam(trade.teamA) || trade.teamA || '—';
+  const teamB = resolveTeam(trade.teamB) || trade.teamB || '—';
+  const abbrA = TEAM_DATA[teamA]?.abbr || teamA.substring(0, 3).toUpperCase();
+  const abbrB = TEAM_DATA[teamB]?.abbr || teamB.substring(0, 3).toUpperCase();
+
+  const renderAssets = (gives) => {
+    const rows = [];
+    (gives?.picks || []).forEach(p => {
+      const v = p.pickNumber ? pickValue(p.pickNumber) : null;
+      rows.push(`<div class="ta-asset ta-pick">
+        <span class="ta-asset-icon">◆</span>
+        <span class="ta-asset-label">Pick #${p.pickNumber}${p.round ? ` · R${p.round}` : ''}</span>
+        ${v ? `<span class="ta-asset-meta">JJ ${v.toLocaleString()}</span>` : ''}
+      </div>`);
+    });
+    (gives?.players || []).forEach(pl => {
+      rows.push(`<div class="ta-asset ta-player">
+        <span class="ta-asset-icon">★</span>
+        <span class="ta-asset-label">${pl}</span>
+      </div>`);
+    });
+    (gives?.future || []).forEach(f => {
+      rows.push(`<div class="ta-asset ta-future">
+        <span class="ta-asset-icon">→</span>
+        <span class="ta-asset-label">${f}</span>
+      </div>`);
+    });
+    return rows.length ? rows.join('') : '<div class="ta-asset ta-empty">No assets specified</div>';
+  };
+
+  const valA = (trade.aGives?.picks || []).reduce((s, p) => s + pickValue(p.pickNumber), 0);
+  const valB = (trade.bGives?.picks || []).reduce((s, p) => s + pickValue(p.pickNumber), 0);
+  const diff = valA - valB;
+  let verdict, verdictClass, showGrade = (valA > 0 || valB > 0);
+  if (!showGrade) { verdict = ''; verdictClass = 'even'; }
+  else if (Math.abs(diff) < 50) { verdict = 'FAIR TRADE'; verdictClass = 'even'; }
+  else if (diff > 0) { verdict = `${abbrB} WINS`; verdictClass = 'win'; }
+  else { verdict = `${abbrA} WINS`; verdictClass = 'win'; }
+
+  card.innerHTML = `
+    <div class="ta-header">
+      <div class="ta-badge">
+        <span class="ta-badge-dot"></span>
+        BREAKING TRADE
+      </div>
+      <div class="ta-source">${trade.reportedBy ? `Per <strong>${trade.reportedBy}</strong>` : 'Multiple sources'}</div>
+    </div>
+
+    <div class="ta-teams">
+      <div class="ta-team">
+        <div class="ta-team-abbr">${abbrA}</div>
+        <div class="ta-team-name">${teamA}</div>
+        <div class="ta-side-label">SENDS</div>
+        <div class="ta-assets">${renderAssets(trade.aGives)}</div>
+      </div>
+
+      <div class="ta-arrow">
+        <svg width="36" height="52" viewBox="0 0 36 52" fill="none">
+          <path d="M4 18 L32 18 L27 13 M32 18 L27 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 34 L4 34 L9 29 M4 34 L9 39" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="ta-team">
+        <div class="ta-team-abbr">${abbrB}</div>
+        <div class="ta-team-name">${teamB}</div>
+        <div class="ta-side-label">SENDS</div>
+        <div class="ta-assets">${renderAssets(trade.bGives)}</div>
+      </div>
+    </div>
+
+    ${showGrade ? `<div class="ta-grade">
+      <div class="ta-grade-values">
+        <span><span class="ta-gv-lbl">${abbrA}</span> ${valA.toLocaleString()}</span>
+        <span class="ta-gv-sep">⇄</span>
+        <span><span class="ta-gv-lbl">${abbrB}</span> ${valB.toLocaleString()}</span>
+      </div>
+      <div class="ta-verdict ta-verdict-${verdictClass}">${verdict}</div>
+      ${Math.abs(diff) >= 50 ? `<div class="ta-diff">Value differential · ${Math.abs(diff).toLocaleString()} JJ points</div>` : ''}
+    </div>` : ''}
+
+    ${trade.details ? `<div class="ta-details">${trade.details}</div>` : ''}
+
+    <div class="ta-actions">
+      <div class="ta-autodismiss">Auto-dismiss in 12s</div>
+      <button class="ta-close" onclick="dismissTradeAlert()">Got it</button>
+    </div>
+  `;
+
+  overlay.classList.add('show');
+
+  // Auto-dismiss after 12s
+  clearTimeout(tradeAlertTimer);
+  tradeAlertTimer = setTimeout(dismissTradeAlert, 12000);
+}
+
+function dismissTradeAlert() {
+  const overlay = document.getElementById('trade-alert-overlay');
+  overlay.classList.remove('show');
+  clearTimeout(tradeAlertTimer);
+  // Allow transition, then show next if queued
+  setTimeout(() => {
+    tradeAlertShowing = false;
+    if (tradeAlertQueue.length > 0) showNextTradeAlert();
+  }, 450);
+}
+
+function handleTradeAlertOverlayClick(e) {
+  if (e.target.id === 'trade-alert-overlay') dismissTradeAlert();
+}
+
+function toggleLiveSync() {
+  liveSyncActive = !liveSyncActive;
+  if (liveSyncActive) {
+    liveSync(); // kicks off continuous chain — each sync schedules the next
+    if (syncCountdownInterval) clearInterval(syncCountdownInterval);
+    syncCountdownInterval = setInterval(updateSyncUI, 1000); // UI refresh only
+  } else {
+    if (syncCountdownInterval) { clearInterval(syncCountdownInterval); syncCountdownInterval = null; }
+  }
+  updateSyncUI();
+}
+
+function syncNow() {
+  if (lastSyncStatus === 'syncing') return;
+  liveSync();
+}
+
+function updateSyncUI() {
+  const wrap = document.getElementById('ls-wrap');
+  const label = document.getElementById('ls-label');
+  const status = document.getElementById('ls-status');
+  if (!wrap) return;
+
+  wrap.classList.remove('active', 'syncing', 'error');
+
+  // OFF state
+  if (!liveSyncActive) {
+    label.textContent = 'LIVE SYNC · OFF';
+    status.textContent = '';
+    return;
+  }
+
+  const now = Date.now();
+  const timeSinceLast = lastSyncTime ? (now - lastSyncTime) : Infinity;
+  const currentSyncDur = currentSyncStart ? (now - currentSyncStart) : 0;
+  const isSyncing = lastSyncStatus === 'syncing';
+
+  // SYNCING — only when data is genuinely stale (>15s since last success)
+  // AND the current sync has been running >30s
+  if (isSyncing && timeSinceLast > 15000 && currentSyncDur > 30000) {
+    wrap.classList.add('syncing');
+    label.textContent = 'SYNCING…';
+    status.textContent = `${Math.floor(currentSyncDur/1000)}s elapsed`;
+    return;
+  }
+
+  // ERROR — only when we haven't recovered (last success >15s old)
+  if (lastSyncStatus === 'error' && timeSinceLast > 15000) {
+    wrap.classList.add('error');
+    label.textContent = 'SYNC ERROR';
+    status.textContent = 'retrying…';
+    return;
+  }
+
+  // LIVE — default active state
+  wrap.classList.add('active');
+  label.textContent = 'LIVE SYNC · ON';
+  status.textContent = '';
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MOBILE COLUMN SWITCHER
+// ══════════════════════════════════════════════════════════════════
+
+// Sets which column is active in the mobile layout.
+// On desktop (>900px) this has no visual effect because all columns are visible via CSS.
+function setMobileCol(col) {
+  const valid = ['order', 'board', 'room'];
+  if (!valid.includes(col)) return;
+  document.querySelectorAll('.col').forEach(el => el.classList.remove('mobile-active'));
+  const colEl = document.querySelector(`.col-${col}`);
+  if (colEl) colEl.classList.add('mobile-active');
+  document.querySelectorAll('.mob-tab').forEach(t => t.classList.toggle('active', t.dataset.col === col));
+}
+
+// On narrow viewports, default to Big Board (most-used view)
+function initMobileLayout() {
+  const isMobile = window.matchMedia('(max-width: 900px)').matches;
+  if (isMobile) {
+    setMobileCol('board');
+  } else {
+    // Desktop — all columns visible, ensure no lingering mobile-active
+    document.querySelectorAll('.col').forEach(el => el.classList.remove('mobile-active'));
+  }
+}
+// Re-run on rotate / resize so switching between layouts stays clean
+window.addEventListener('resize', () => {
+  clearTimeout(window.__mobileResizeTimer);
+  window.__mobileResizeTimer = setTimeout(initMobileLayout, 150);
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════
+
+renderOrder();
+renderBoard();
+populateFollowSelect();
+selectPick(1);
+renderTradeLog();
+renderScarcity();
+renderCapital();
+renderNewsFeed();
+renderNewsTicker();
+renderMockStats();
+renderMockSlots();
+setClockWaiting();            // ← no auto-start; waits for a real pick lock
+updateSyncUI();
+toggleLiveSync();             // ← auto-enable live sync on load (one click to pause)
+initMobileLayout();           // ← pick the right column for mobile viewports
+document.getElementById('pick-counter').textContent = `Pick ${currentPick} of ${PICKS.length}`;
+</script>
+</body>
+</html>
