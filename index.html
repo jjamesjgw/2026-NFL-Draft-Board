@@ -42,7 +42,11 @@
 
 /* ══ BASE ════════════════════════════════════════════════════════ */
 *,*::before,*::after { box-sizing: border-box; margin:0; padding:0; }
-html,body { height: 100%; overflow: hidden; }
+html,body {
+  height: 100vh;
+  height: 100dvh;  /* dynamic viewport — stable on iOS Safari URL bar resize */
+  overflow: hidden;
+}
 body {
   background: var(--bg);
   color: var(--white);
@@ -1776,6 +1780,11 @@ header {
 @media (max-width: 900px) {
   body { font-size: 14px; }
 
+  /* Safe-area respect for iPhone notch + home indicator */
+  header { padding-top: max(10px, env(safe-area-inset-top)); }
+  .follow-banner { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .main { padding-bottom: env(safe-area-inset-bottom); }
+
   /* ─── Header: wrap into two rows, compact elements ─── */
   header {
     height: auto;
@@ -1792,7 +1801,7 @@ header {
   .shot-clock { gap: 8px; padding: 0; }
   .sc-ring { width: 38px; height: 38px; }
   .sc-ring svg { width: 38px; height: 38px; }
-  .sc-ring svg circle { cx: 19; cy: 19; r: 15; }
+  /* viewBox="0 0 44 44" scales naturally — don't override circle attrs */
   .sc-time { font-size: 9px; }
   .sc-value { font-size: 12px; }
   .sc-label { font-size: 7px; }
